@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forgot Password</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style type="text/css">
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #efefef;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 715px;
+            margin: 50px auto;
+            background-color: #c2d1ec;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        header {
+            background-color: #c2d1ec;
+            text-align: center;
+            padding: 30px 20px 10px;
+            position: relative;
+        }
+
+        header img {
+            width: 100%; /* Logo takes full width of the parent container */
+            max-width: 550px; /* Ensures the logo doesn't grow too large */
+            height: auto; /* Maintains aspect ratio */
+            display: block;
+            margin: 0 auto;
+        }
+
+        .header-title {
+            background-color: white;
+            padding: 10px 0;
+            margin-top: 10px;
+        }
+
+        h1 {
+            font-size: 26px;
+            color: #333333;
+            margin: 0;
+            font-weight: bold;
+        }
+
+        h2 {
+            font-size: 24px;
+            color: #333333;
+            margin-top: 30px;
+            border-bottom: 2px solid #000000;
+            padding-bottom: 5px;
+        }
+
+        label {
+            margin-top: 15px;
+            color: #333333;
+            font-weight: bold;
+            display: block;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="date"],
+        input[type="file"],
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            margin-top: 30px;
+            padding: 12px;
+            background-color: #73A2D3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            display: inline-block;
+            font-size: 18px;
+            text-align: center;
+            line-height: 120%;
+        }
+
+        .btn:hover {
+            background-color: #314c6a;
+        }
+
+        footer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #777;
+            text-align: center;
+        }
+
+        textarea {
+            border-radius: 10px; /* Adjust the value to increase or decrease the roundness */
+            width: 100%; /* Make it take up full width of the container */
+            max-width: 100%; /* Ensures it doesn't exceed container width */
+            padding: 10px; /* Add some padding for better user experience */
+            border: 1px solid #ddd; /* Add a border for visibility */
+            box-sizing: border-box;
+        }
+
+        @media only screen and (max-width: 600px) {
+            h1 {
+                font-size: 24px;
+            }
+
+            h2 {
+                font-size: 20px;
+            }
+
+            .btn {
+                font-size: 16px;
+            }
+
+            input[type="text"],
+            input[type="email"],
+            input[type="tel"],
+            input[type="date"],
+            input[type="file"],
+
+            select {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Step 1: Enter Email -->
+<div class="container">
+    <header>
+        <img src="https://qxtnto.stripocdn.email/content/guids/CABINET_5d21c604e94f4a2706eb932b6154e0738dd18e970d3c18ba38af5ef906f32c1a/images/top_banner_gea.png" alt="Deyaar">
+    </header>
+    <form id="email-form"
+          action="https://5843142-sb2.extforms.netsuite.com/app/site/hosting/scriptlet.nl?script=1984&deploy=1&compid=5843142_SB2&ns-at=AAEJ7tMQU8q9jK6a2apWhpp1_1eG05v4iRHaZQ7ElmFtAyF9cFM&action=otp"
+          method="post">
+        <h2>Reset Password</h2>
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" placeholder="Enter your E-mail" required>
+        <button type="submit" class="btn">Continue</button>
+    </form>
+</div>
+
+<script>
+    document.getElementById("email-form").addEventListener("submit", function(event) {
+        event.preventDefault(); // Prevent form submission
+
+        let email = document.getElementById("email").value;
+        let form = event.target;
+        let baseUrl = form.action;
+
+        // Append email as a URL parameter
+        let newAction = baseUrl + "&email=" + encodeURIComponent(email);
+
+        // Update the form action and submit
+        form.action = newAction;
+        form.submit();
+    });
+    function isValidEmail(email) {
+        try{
+            const emailPattern = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
+            return  emailPattern.test(email);
+        }catch (e) {
+            log.debug('errorisValidEmail', e);
+        }
+
+        $(document).ready(function() {
+
+
+        $('#email-form').submit(function(event) {
+            try {
+                let isValid = true;
+
+                const Email = $('#email').val();
+                log.debug('Email',Email);
+
+                if (Email && !isValidEmail(Email)) {
+                    log.debug('Email is invalid');
+                    alert('Please enter a valid email address');
+                    isValid = false;
+                }
+                if (!isValid) {
+                    event.preventDefault();
+                }
+            } catch (e) {
+                log.debug('errorisValidEmail', e);
+            }
+        });
+        });
+
+    }
+    function showAdvancedAlert(message, type) {
+        const alertBox = $(<div class="alert-box ${type}">${message}</div>);
+        $('body').append(alertBox);
+        setTimeout(() => {
+            alertBox.fadeOut(500, function () {
+                $(this).remove();
+            });
+        }, 3000);
+    }
+</script>
+
+</body>
+</html>

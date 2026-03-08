@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Service Request - Deyaar</title>
+    <style type="text/css">
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        input[type="file"] {
+            margin-top: 5px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            background-color: #fff;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .scrolling-banner {
+            width: 100%;
+            background-color: #002b5c;
+            overflow: hidden;
+            white-space: nowrap;
+            box-sizing: border-box;
+            padding: 10px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .scrolling-text {
+            display: inline-block;
+            padding-left: 100%;
+            animation: scroll-left 15s linear infinite;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        @keyframes scroll-left {
+            0% {
+                transform: translateX(0%);
+            }
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 50px auto;
+            background-color: #ffffff;
+            box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.08);
+            padding: 40px;
+            border-radius: 12px;
+        }
+
+        header {
+            background-color: #002b5c;
+            text-align: center;
+            padding: 30px 20px;
+            border-radius: 12px 12px 0 0;
+        }
+
+        header img {
+            max-width: 300px;
+            height: auto;
+            display: block;
+            margin: 0 auto 10px;
+        }
+
+        h1 {
+            font-size: 26px;
+            color: #ffffff;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        h2 {
+            font-size: 22px;
+            color: #002b5c;
+            margin-top: 30px;
+            border-bottom: 2px solid #002b5c;
+            padding-bottom: 5px;
+        }
+
+        label {
+            margin-top: 15px;
+            color: #333333;
+            font-weight: 600;
+            display: block;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="date"],
+        input[type="file"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            font-size: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            transition: 0.3s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #002b5c;
+            outline: none;
+            box-shadow: 0 0 4px rgba(0, 43, 92, 0.3);
+        }
+
+        .btn {
+            margin-top: 30px;
+            padding: 14px;
+            background-color: #002b5c;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-block;
+            font-size: 17px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background-color: #1a3f77;
+        }
+
+        footer {
+            margin-top: 30px;
+            font-size: 13px;
+            color: #777;
+            text-align: center;
+        }
+        .scrolling-text:hover {
+            animation-play-state: paused;
+        }
+
+        @media only screen and (max-width: 600px) {
+            h1 {
+                font-size: 22px;
+            }
+
+            h2 {
+                font-size: 18px;
+            }
+
+            .btn {
+                font-size: 16px;
+            }
+
+            input,
+            select,
+            textarea {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+
+    <header>
+
+                <img src="https://qxtnto.stripocdn.email/content/guids/CABINET_5d21c604e94f4a2706eb932b6154e0738dd18e970d3c18ba38af5ef906f32c1a/images/top_banner_gea.png" alt="Deyaar"/>
+                🔔 Welcome to Deyaar Customer Service — We’re here to assist you with all your needs! 🔔
+
+    </header>
+
+    <form id="customer_form"
+          action="https://5843142-sb2.extforms.netsuite.com/app/site/hosting/scriptlet.nl?script=1985&deploy=1&compid=5843142_SB2&ns-at=AAEJ7tMQwP_CPYjAYi8RMpF6rpoF6xlSz5L5PTv19FJaEoHJq_Q&action=SR"
+          method="post"
+          enctype="multipart/form-data">
+
+        <h2>Customer Information</h2>
+
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" placeholder="Enter your name" required/>
+
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="Enter email address" required/>
+
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" name="phone" placeholder="Enter phone number" required/>
+
+        <button type="submit" class="btn">Continue</button>
+    </form>
+
+    <footer>
+        &copy; 2025 Deyaar. All rights reserved.
+    </footer>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script type="text/javascript">
+    document.getElementById("customer_form").addEventListener("submit", function(event) {
+        event.preventDefault(); // Prevent form submission
+
+        let email = document.getElementById("email").value;
+        let form = event.target;
+        let baseUrl = form.action;
+
+        // Append email as a URL parameter
+        let newAction = baseUrl + "&email=" + encodeURIComponent(email);
+
+        // Update the form action and submit
+        form.action = newAction;
+        form.submit();
+    });
+    $(document).ready(function() {
+
+
+
+        // Phone Number & Alt Phone Number Validation
+        function isValidPhoneNumber(phone) {
+            const phonePattern = /^\d{8,}$/;  // At least 8 digits
+            return phonePattern.test(phone);
+        }
+
+        // Email validation
+        function isValidEmail(email) {
+            const emailPattern = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
+            return emailPattern.test(email);
+        }
+
+
+        // Show error messages
+        function showError(message) {
+            alert(message);
+        }
+
+
+        // Form submission validation
+        $('#customer_form').submit(function(event) {
+            let isValid = true;
+
+            // Validate phone number
+            const phoneNumber = $('#phone').val();
+            debugger;
+            if (!isValidPhoneNumber(phoneNumber)) {
+                showError('Please enter a valid phone number with at least 8 digits.');
+                isValid = false;
+            }
+
+            // Validate alternate email (optional)
+            const Email = $('#email').val();
+            if (Email && !isValidEmail(Email)) {
+                showError('Please enter a valid email address.');
+                isValid = false;
+            }
+
+            // Prevent form submission if validation fails
+            if (!isValid) {
+                event.preventDefault();
+            }
+        });
+    });
+</script>
+</body>
+</html>

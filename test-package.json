@@ -1,0 +1,26 @@
+{
+  "name": "netsuite-facilio-tests",
+  "version": "1.0.0",
+  "description": "Unit tests for NetSuite Facilio integration scripts",
+  "scripts": {
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "@types/jest": "^29.5.5"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverageFrom": [
+      "src/FileCabinet/SuiteScripts/Facilio/*.js",
+      "!**/*.test.js"
+    ],
+    "testMatch": [
+      "**/*.test.js"
+    ],
+    "setupFilesAfterEnv": ["<rootDir>/test-setup.js"]
+  }
+}
+

@@ -1,0 +1,13 @@
+<deploy>
+<!--    <configuration>-->
+<!--&lt;!&ndash;        <path>~/AccountConfiguration/*</path>&ndash;&gt;-->
+<!--    </configuration>-->
+<!--    <files>-->
+<!--        <path>~/FileCabinet/SuiteScripts/Facilio/az_cms_ue_pr_facilio_status.js</path>-->
+<!--    </files>-->
+    <objects>
+        <path>~/Objects/*</path>
+    </objects>
+<!--    <translationimports>-->
+<!--    </translationimports>-->
+</deploy>

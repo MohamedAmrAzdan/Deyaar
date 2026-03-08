@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Service Request - Deyaar</title>
+    <style>
+        select:invalid {
+            color: gray;
+        }
+        select option {
+            color: black;
+            opacity: 1;
+        }
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 16px;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+        }
+        input[type="hidden"] {
+            display: none;
+        }
+        .select2-container .select2-selection--single {
+            height: 46px !important;
+            border: 1px solid #ccc !important;
+            border-radius: 3px !important;
+            padding: 8px 12px !important;
+            font-size: 16px !important;
+            box-sizing: border-box;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 28px !important;
+            color: #333 !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 46px !important;
+            right: 10px !important;
+        }
+        .select2-dropdown {
+            border: 1px solid #ccc !important;
+            font-size: 16px !important;
+            border-radius: 0 0 4px 4px !important;
+        }
+        .select2-results__option--highlighted {
+            background-color: #5D95E0 !important;
+            color: white !important;
+        }
+        .select2-container {
+            margin-bottom: 15px !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__placeholder {
+            color: gray !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: black;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered:empty {
+            color: gray !important;
+        }
+        .select2-container--default .select2-selection--single:focus,
+        .select2-container--default .select2-selection--single:focus-visible {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15); /* More pronounced hover shadow */
+            outline: none;
+        }
+
+        @media only screen and (max-width: 600px) {
+            .container {
+                margin: 20px 15px;
+                padding: 20px;
+            }
+
+
+
+            .btn {
+                font-size: 16px;
+                padding: 12px 20px;
+            }
+
+            select {
+                font-size: 14px;
+            }
+        }
+        :root {
+            --primary-color: #3366CC;
+            --primary-dark: #2A52A3;
+            --secondary-color: #3366CC;
+            --text-color-light: #3366CC;
+            --light-gray-bg: #f4f6fa;
+            --border-color: #d1d5db;
+            --input-border: #ccc;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --focus-shadow: rgba(51, 102, 204, 0.4);
+            --error-color: #cc0000;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif; /* Modern, readable font */
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-gray-bg);
+            position: relative;
+            min-height: 100vh;
+            display: flex; /* Use flexbox for centering */
+            align-items: center; /* Center vertically */
+            justify-content: center; /* Center horizontally */
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .container {
+            animation: fadeSlideIn 0.6s ease-out;
+        }
+        /* Container for the form */
+        .container {
+            max-width: 400px; /* Slightly wider for better spacing */
+            width: 90%; /* Responsive width */
+            margin: 40px auto; /* Margin for non-flex fallback, flex will override */
+            background-color: white;
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            box-shadow: 0 4px 20px var(--shadow-color); /* Enhanced shadow */
+            border-radius: 8px; /* Slightly rounded corners for the container */
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        header img {
+            max-width: 250px; /* Slightly smaller logo */
+            height: auto;
+            margin: 0 auto 15px;
+            display: block;
+        }
+
+        header p {
+            color: black;
+            font-size: 15px;
+            margin: 0; /* Remove default paragraph margin */
+        }
+
+        h2 { /* Preserve original H3 */
+            text-align: center;
+            color: black;
+            margin-bottom: 25px; /* Consistent spacing */
+
+            font-size: 24px; /* Consistent heading size */
+
+        }
+
+        /* Input Fields */
+        .form-group { /* Added for consistent spacing */
+            margin-bottom: 20px;
+        }
+
+        label { /* New label for OTP input */
+            display: block;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        :root {
+            --primary-color: #3366CC;
+            --primary-dark: #2A52A3;
+            --secondary-color: #3366CC;
+            --text-color-light: #3366CC;
+            --light-gray-bg: #f4f6fa;
+            --border-color: #d1d5db;
+            --input-border: #ccc;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --focus-shadow: rgba(51, 102, 204, 0.4);
+            --error-color: #cc0000;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif; /* Modern, readable font */
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-gray-bg);
+            position: relative;
+            min-height: 100vh;
+            display: flex; /* Use flexbox for centering */
+            align-items: center; /* Center vertically */
+            justify-content: center; /* Center horizontally */
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .container {
+            animation: fadeSlideIn 0.6s ease-out;
+        }
+        /* Background Pattern */
+        html::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: repeating-linear-gradient(
+                    135deg,
+                    rgba(51, 102, 204, 0.08),
+                    rgba(51, 102, 204, 0.08) 2px,
+                    transparent 1px,
+                    transparent 30px
+            );
+            z-index: -1;
+        }
+
+        /* Container for the form */
+        .container {
+            max-width: 400px; /* Slightly wider for better spacing */
+            width: 90%; /* Responsive width */
+            margin: 40px auto; /* Margin for non-flex fallback, flex will override */
+            background-color: white;
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            box-shadow: 0 4px 20px var(--shadow-color); /* Enhanced shadow */
+            border-radius: 8px; /* Slightly rounded corners for the container */
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        header img {
+            max-width: 250px; /* Slightly smaller logo */
+            height: auto;
+            margin: 0 auto 15px;
+            display: block;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        header p {
+            color: black;
+            font-size: 15px;
+            margin: 0; /* Remove default paragraph margin */
+        }
+        .btn {
+            width: 100%;
+            background-color: #5D95E0;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 17px; /* Slightly larger font */
+            font-weight: 700; /* Bolder */
+            cursor: pointer;
+            letter-spacing: 0.5px; /* Reduced letter spacing */
+            border-radius: 8px; /* Consistent rounded corners */
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            margin-top: 25px; /* Space above button */
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px); /* Subtle lift effect */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15); /* More pronounced hover shadow */
+        }
+        .container
+        {
+            animation: fadeSlideIn 0.6s ease-out;
+        }
+        .btn:active:not(:disabled) {
+            transform: translateY(0); /* Press down effect */
+            box-shadow: none;
+        }
+
+        .btn:disabled {
+            background-color: #b0d2e7; /* Lighter disabled color */
+            cursor: not-allowed;
+            opacity: 0.8; /* Subtle opacity change */
+            box-shadow: none;
+        }
+        @media (max-width: 600px) {
+            body {
+                align-items: flex-start; /* Align to top on small screens to prevent content squishing */
+                padding: 20px 0; /* Add some top/bottom padding */
+            }
+
+            .container {
+                margin: 20px auto; /* Adjust margin for smaller screens */
+                padding: 25px;
+                width: 95%; /* Wider on very small screens */
+            }
+
+            header img {
+                max-width: 180px;
+            }
+
+            .toggle-buttons button {
+                font-size: 14px;
+                padding: 12px 8px;
+            }
+
+
+            .g-recaptcha {
+                transform: scale(0.85); /* Adjust reCAPTCHA scale for smaller screens */
+                -webkit-transform: scale(0.85);
+            }
+        }
+
+        @media (max-width: 375px) {
+            .container {
+                padding: 15px;
+            }
+            .toggle-buttons button {
+                font-size: 13px;
+                padding: 10px 5px;
+            }
+        }
+
+        .btn-secondary { /* New style for the "Go Back" button */
+            background-color: #D2D2D4; /* Gray for secondary action */
+            margin-top: 15px;
+            color: black;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary:active:not(:disabled) {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        /* reCAPTCHA (Not present on this page, but keeping styles if it were added later) */
+        .g-recaptcha {
+            margin: 25px auto 25px;
+            text-align: center;
+            transform: scale(0.9);
+            -webkit-transform: scale(0.9);
+            transform-origin: 0 0;
+            -webkit-transform-origin: 0 0;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            font-size: 13px;
+            color: #777;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 600px) {
+            body {
+                align-items: flex-start;
+                padding: 20px 0;
+            }
+
+            .container {
+                margin: 20px auto;
+                padding: 25px;
+                width: 95%;
+            }
+
+            header img {
+                max-width: 180px;
+            }
+
+            #verificationHeader h2 {
+                font-size: 24px;
+                margin-bottom: 30px;
+            }
+
+            .btn {
+                font-size: 15px;
+                padding: 14px 20px;
+            }
+        }
+
+        @media (max-width: 375px) {
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <img src="https://www.deyaar.ae/wp-content/uploads/2023/07/Logo_black.svg" alt="Deyaar"/>
+        <p>Welcome to Deyaar Customer Service</p>
+    </header>
+
+    <form id="customer_form"
+          action="https://5843142-sb2.extforms.netsuite.com/app/site/hosting/scriptlet.nl?script=1985&deploy=1&compid=5843142_SB2&ns-at=AAEJ7tMQwP_CPYjAYi8RMpF6rpoF6xlSz5L5PTv19FJaEoHJq_Q&action=SR"
+          method="post"
+          enctype="multipart/form-data">
+
+        <h2>Step 1 of 2 — Customer Information</h2>
+
+        <select id="building" name="building" required>
+            <!--BUILDING_OPTIONS-->
+        </select>
+
+        <select id="customer_type" name="customer_type" required>
+            <!--CUSTOMER_TYPES_OPTIONS-->
+        </select>
+
+        <button type="submit" class="btn">Continue</button>
+    </form>
+
+    <footer>
+        &copy; 2025 Deyaar. All rights reserved.
+    </footer>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+        function showError(message) {
+            alert(message);
+        }
+
+        $('#customer_form').submit(function (event) {
+            event.preventDefault(); // Always prevent default first
+
+
+            let customer_type = $('#customer_type').val();
+            let building = $('#building').val();
+
+            // Build the new URL
+            let form = this;
+            let baseUrl = form.action;
+            let newAction = baseUrl +
+                "&customer_type=" + encodeURIComponent(customer_type) +
+                "&building=" + encodeURIComponent(building);
+            // Update and submit
+            form.action = newAction;
+            form.submit();
+        });
+    });
+</script>
+
+<!--<script type="text/javascript">-->
+<!--    document.getElementById("customer_form").addEventListener("submit", function(event) {-->
+<!--        event.preventDefault(); // Prevent form submission-->
+
+<!--        let email = document.getElementById("email").value;-->
+<!--        let name = document.getElementById("name").value;-->
+<!--        let phone = document.getElementById("phone").value;-->
+<!--        let customer_type = document.getElementById("customer_type").value;-->
+<!--        let building = document.getElementById("building").value;-->
+
+<!--        let form = event.target;-->
+<!--        let baseUrl = form.action;-->
+
+<!--        // Append email as a URL parameter-->
+<!--        let newAction = baseUrl + "&email=" + encodeURIComponent(email)+-->
+<!--            "&name=" + encodeURIComponent(name)+-->
+<!--            "&phone=" + encodeURIComponent(phone) +-->
+<!--            "&customer_type=" + encodeURIComponent(customer_type) +-->
+<!--            "&building=" + encodeURIComponent(building)-->
+<!--        // Update the form action and submit-->
+<!--        form.action = newAction;-->
+<!--        form.submit();-->
+<!--    });-->
+<!--    $(document).ready(function() {-->
+
+<!--        // Phone Number & Alt Phone Number Validation-->
+<!--        function isValidPhoneNumber(phone) {-->
+<!--            const phonePattern = /^\d{8,}$/;  // At least 8 digits-->
+<!--            return phonePattern.test(phone);-->
+<!--        }-->
+
+<!--        // Email validation-->
+<!--        function isValidEmail(email) {-->
+<!--            const emailPattern = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;-->
+<!--            return emailPattern.test(email);-->
+<!--        }-->
+
+<!--        // Show error messages-->
+<!--        function showError(message) {-->
+<!--            alert(message);-->
+<!--        }-->
+
+<!--        // Form submission validation-->
+<!--        $('#customer_form').submit(function(event) {-->
+<!--            let isValid = true;-->
+
+<!--            // Validate phone number-->
+<!--            const phoneNumber = $('#phone').val();-->
+<!--            debugger;-->
+<!--            if (!isValidPhoneNumber(phoneNumber)) {-->
+<!--                showError('Please enter a valid phone number with at least 8 digits.');-->
+<!--                isValid = false;-->
+<!--            }-->
+
+<!--            // Validate alternate email (optional)-->
+<!--            const Email = $('#email').val();-->
+<!--            if (Email && !isValidEmail(Email)) {-->
+<!--                showError('Please enter a valid email address.');-->
+<!--                isValid = false;-->
+<!--            }-->
+
+<!--            // Prevent form submission if validation fails-->
+<!--            if (!isValid) {-->
+<!--                event.preventDefault();-->
+<!--            }-->
+<!--        });-->
+<!--    });-->
+<!--</script>-->
+</body>
+</html>

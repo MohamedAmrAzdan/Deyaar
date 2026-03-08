@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+
+<head>
+    <title>
+        Customer Payment
+    </title>
+    <style type="text/css">
+        .parent_header {
+            font-size: 20px;
+            text-align: center;
+            color: #89C354;
+            font-size: 30px;
+        }
+
+
+        .parent_building_info {
+            margin-bottom: 50px;
+        }
+
+        .primary {
+            width: 100%;
+            background: #004979;
+            color: #fff;
+            font-size: 18px;
+            text-transform: uppercase;
+            font-weight: 300;
+            padding: 15px 0px;
+            padding-left: 25px;
+        }
+
+        .parent_building_info .building,
+        .parent_building_info .unit {
+            color: #89C354;
+            font-size: 30px;
+            text-transform: capitalize;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        table {
+            table-layout: fixed;
+            word-wrap: break-word;
+        }
+
+        th {
+            font-size: 15px;
+            font-weight: 300;
+        }
+
+        thead {
+            background-color: #004979;
+            color: #fff;
+        }
+
+        .due_amt {
+            border: none;
+            outline: none;
+            background: transparent;
+        }
+
+        .amount {
+            text-align: center;
+        }
+
+        .total_payment_description {
+            margin-left: 37%;
+            font-size: 21px;
+        }
+
+        .pay {
+            text-align: center;
+            margin: 40px;
+            transition: .5s ease-in-out;
+        }
+
+        .pay:hover {
+            transform: scale(1.1);
+        }
+
+        .pay input {
+            border: none;
+            width: 51%;
+            height: 40px;
+            border-radius: 10px;
+            background-color: #004979;
+            font-size: 17px;
+            color: white;
+        }
+
+        .total_payment_input {
+            float: right;
+            margin-right: 17px;
+        }
+
+        .total_payment_input input {
+            border: none;
+            outline: none;
+            background-color: #89C354;
+            text-align: center;
+            height: 31px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
+</head>
+
+<body>
+    <div class="parent container">
+        <h3 class="parent_header">Customer Payment</h3>
+        <div class="parent_building_info">
+
+            <h3 class="primary">Primary Info.</h3>
+            <h3><span class="building">BUILDING : </span><span style="font-weight: 300;">/* Building */</span></h3>
+            <h3><span class="unit">UNIT NO : </span><span style="font-weight: 300;">/* Unit Code */</span></h3>
+        </div>
+        <div>
+            <div class="row">
+                <div class="col-xs-12 col-md-12">
+                    <table class="table table-hover table-striped">
+                        <thead>
+                            <tr>
+                                <th style="width: 5%"><input type="checkbox" id="selectall" /></th>
+                                <th style="width: 12%">INVOICE</th>
+                                <th style="width: 12%">Customer</th>
+                                <th hidden>INVOICE Hidden</th>
+                                <th style="width: 15%">DESCRIPTION</th>
+                                <th style="width: 9%">DATE</th>
+                                <th style="width: 9.5%">ORG. AMT.</th>
+                                <th style="width: 9.5%">PAID AMT.</th>
+                                <th style="width: 10%">DUE AMT.</th>
+                                <th style="text-align:center">AMOUNT</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            /* Invoice Data */
+                        </tbody>
+                    </table>
+                    <div hidden>
+                        <span id="access_code"> /* Access Code */</span>
+
+                    </div>
+                    <div class="total_payment">
+                        <span class="total_payment_description">Total Payment</span>
+                        <span class="total_payment_input"><input type="text" id="total" readonly></span>
+                        <span class="total_payment_description">Total Payment</span>
+
+                    </div>
+                    <div class="pay">
+                        <input type="button" value="Proceed to Payment >>" onclick="validateForm()" />
+                    </div>
+                    <form hidden id="payment_gateway"
+                        action="https://5843142-sb2.extforms.netsuite.com/app/site/hosting/scriptlet.nl?script=1991&deploy=1&compid=5843142_SB2&ns-at=AAEJ7tMQ7egaup0u2cFcsCOGLLUmdifRJBc4_pkuWiBLmZEPSxA"
+                        method="post">
+                        <input hidden type="text" name="payment_link_building" id="payment_link_building"
+                            value="/* Building Id */" placeholder="">
+                        <input hidden type="text" name="payment_link_invoice_details" id="payment_link_invoice_details"
+                            value="" placeholder="">
+                        <input hidden type="text" name="payment_link_invoice_obj" id="payment_link_invoice_obj" value=""
+                            placeholder="">
+                        <input hidden type="text" name="payment_link_redirect_url" id="payment_link_redirect_url" value=""
+                            placeholder="">
+                            <input hidden type="text" name="payment_link_total" id="payment_link_total" value=""
+                            placeholder="">
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    
+
+    <script type="text/javascript">
+        // const arr = [ /*Invoice Data*/]
+
+        jQuery(function ($) {
+            /**
+            * Start Select All Option and accumlate the amounts
+            **/
+            $("body").on("click", "#selectall", function () {
+                var total = 0;
+                $(".singlechkbox").prop("checked", this.checked);
+                if (this.checked === true) {
+                    $(".due_amt").each(function (x) {
+                        var dueAmt = $(this).val();
+                        var amountArr = document.getElementsByClassName("amount");
+                        amountArr[x].value = dueAmt;
+                        total += parseFloat(dueAmt);
+                    });
+                    total = total.toFixed(2);
+                    $("#total").val(total);
+                    //added 18/7/2021
+                    total = parseFloat(total) * 100;
+                    total = total.toFixed(2);
+                    total = total.replace(/\.00$/, "");
+                    //added 18/7/2021
+                    //$("#vpc_Amount").val(total);
+                }
+                else {
+                    $(".amount").val(0);
+                    $("#total").val(0);
+                    //added 18/7/2021
+                    total = parseFloat(total) * 100;
+                    total = total.toFixed(2);
+                    total = total.replace(/\.00$/, "");
+                    //added 18/7/2021
+                    //$("#vpc_Amount").val(total);
+                }
+            });
+            /**
+            * End Select All Option and accumlate the amounts
+            **/
+
+            $("body").on("click", ".singlechkbox", function (x) {
+                // debugger;
+                var total = 0;
+                if ($(".singlechkbox").length == $(".singlechkbox:checked").length) {
+                    $("#selectall").prop("checked", true);
+                } else {
+                    $("#selectall").prop("checked", false);
+                }
+
+                var index = $(".singlechkbox").index(this);
+                if ($(".singlechkbox").eq(index).prop("checked")) {
+                    $(".amount").eq(index).val($(".due_amt").eq(index).val());
+                }
+                else {
+                    $(".amount").eq(index).val(0);
+                }
+                $(".amount").each(function (x) {
+                    var amount = $(this).val();
+                    if (!amount)
+                        amount = 0;
+                    total += parseFloat(amount);
+                });
+
+
+                total = total.toFixed(2);
+                $("#total").val(total);
+                //added 18/7/2021
+                total = parseFloat(total) * 100;
+                total = total.toFixed(2);
+                total = total.replace(/\.00$/, "");
+                //added 18/7/2021
+                $("#vpc_Amount").val(total);
+            });
+
+            $("body").on("change", ".amount", function (x) {
+                var currentIndex = $(".amount").index(this);
+                if (parseFloat($(".amount").eq(currentIndex).val()) > parseFloat($(".due_amt").eq(currentIndex).val())) {
+                    $(".amount").eq(currentIndex).val(parseFloat($(".due_amt").eq(currentIndex).val()));
+                }
+                var total = 0;
+                $(".amount").each(function (x) {
+                    var index = $(".amount").index(this);
+                    var amount = $(this).val();
+                    if (!amount)
+                        amount = 0;
+                    if ($(".singlechkbox").eq(index).prop("checked"))
+                        total += parseFloat(amount);
+                });
+                $("#total").val(total);
+                total = total.toFixed(2);
+                //added 18/7/2021
+                total = parseFloat(total) * 100;
+                total = total.toFixed(2);
+                total = total.replace(/\.00$/, "");
+                //added 18/7/2021
+                $("#vpc_Amount").val(total);
+            });
+        });
+
+        function validateForm() {
+
+            var validatePayments = validateAmounts();
+            if (validatePayments === false)
+                return false;
+            else {
+                debugger
+                var paymentsObj = getBillsToPay();
+                
+               // setWindowUrl();
+                addPaymentMigs(paymentsObj);
+
+
+            }
+
+        }
+        function validateAmounts() {
+            var totalAmount = $("#total").val();
+            if (!totalAmount || totalAmount.toString() === "0" || totalAmount.toString() === "00.0") {
+                alert("Please select at least on bill to be paid !");
+                return false;
+            }
+            else if (totalAmount > 500000)
+            {
+                alert("Maximum amount to be paid 500,000 !");
+                return false;
+            }
+        }
+
+        function getBillsToPay() {
+            //debugger;
+            var paymentDetails;
+            var paymentsObj = [];
+
+            $(".singlechkbox").each(function (x) {
+                var index = $(".singlechkbox").index(this);
+                console.log("index", index);
+                if ($(".singlechkbox").eq(index).prop("checked")) {
+                    var amount = $(".amount").eq(index).val();
+                    var invoiceId = $(".invoice_id").eq(index).val();
+                    console.log("invoiceId", invoiceId);
+                }
+                if (amount && invoiceId) {
+                    if (paymentDetails) {
+                        paymentDetails = paymentDetails + invoiceId + "-" + amount + "H";
+                        paymentsObj.push({ invoiceId: invoiceId, amount: amount });
+
+                    }
+                    else {
+                        paymentDetails = invoiceId + "-" + amount + "H";
+                        paymentsObj.push({ invoiceId: invoiceId, amount: amount });
+                    }
+                }
+            });
+            // $("#payment_details").val(paymentDetails);
+            // console.log($("#payment_details").val());
+            return { paymentsArr: paymentsObj, paymentDetails: paymentDetails };
+        }
+
+        function setWindowUrl() {
+            var redirectUrl = window.location.href;
+            $("#payment_link_redirect_url").val(redirectUrl);
+        }
+
+        function addPaymentMigs(paymentsObj) {
+            //  $("#payment_link_building").val("12354");
+            debugger
+            var redirectUrl = window.location.href;
+            var total = $("#total").val();
+            $("#payment_link_invoice_details").val(paymentsObj.paymentDetails);
+            $("#payment_link_invoice_obj").val(JSON.stringify(paymentsObj.paymentsArr));
+            $("#payment_link_redirect_url").val(redirectUrl);
+            $("#payment_link_total").val(total);
+
+            $("form")[0].submit();
+            // $("#payment_id").val(resp._id);
+
+            // $.ajax({
+            //     type: "POST",
+            //     url: "https://5843142.extforms.netsuite.com/app/site/hosting/scriptlet.nl?script=1340&deploy=1&compid=5843142&h=376c189d5f56dcc1beab",
+            //     data: {
+            //         "migs_merch_txn_ref": '125632',
+            //         "migs_amount": 500,
+            //         "migs_merchant_id": "1255",
+            //         "migs_payment_details": JSON.stringify([{ id: 5, name: 'ahmed' }]),
+            //         "migs_payment_from": 'netsuite',
+            //         "migs_payment_object": '150H47',
+            //         "migs_ama": 'ama',
+            //         "migs_ama_password": "migs_password",
+            //     }
+            // }).done(function (resp) {
+            //     console.log("resp", resp);
+            //     console.log("resp._id", resp._id);
+
+            //     //  $("#payment_id").val(resp._id);
+            //     // $("#payment_id").val(resp._id);
+
+            //     // console.log($("#payment_id").val());
+
+            //     // //  document.getElementById("payment_gateway").submit();
+            //     // if (resp._id)
+            //     //     $("form")[0].submit();
+            // });
+
+            // var x=document.getElementById('access_code').value
+            // console.log('x',x)
+            // //html += "debugger;"
+            // var sessionData = {}
+            // var migsPayment = {}
+
+            // var apiOperation = "INITIATE_CHECKOUT" //Mapped
+            // sessionData["apiOperation"] = apiOperation
+            // migsPayment["migs_api_operation"] = apiOperation
+
+            // var apiUsername = "merchant." + merchantId // Not Mapped
+            // sessionData["apiUsername"] = apiUsername
+            // migsPayment["migs_api_username"] = apiUsername
+
+            // sessionData["merchant"] = merchantId // Not Mapped
+            // migsPayment["migs_merchant_id"] = merchantId
+
+            // var interactionOperation = "PURCHASE" //Mapped
+            // sessionData["interaction.operation"] = interactionOperation
+            // migsPayment["migs_interaction_operation"] = interactionOperation
+
+            // var orderId = generateUUID() // Mapped
+            // sessionData["order.id"] = orderId
+            // migsPayment["migs_order_id"] = orderId
+
+
+            // var orderDescription = "Receipt Order Id" + orderId //Mapped
+            // sessionData["order.description"] = orderDescription
+            // migsPayment["migs_order_description"] = orderDescription
+
+            // var interactionMerchantUrl = "https://uatcustomer.deyaar.ae/" //Mapped
+            // sessionData["interaction.merchant.url"] = interactionMerchantUrl
+            // migsPayment["migs_interaction_url"] = interactionMerchantUrl
+
+            // var interactionReturnUrl = "https://cms.azdanapps.com/server/migs_paymentgateway_returnurl/" + orderId //Mapped
+            // var interactionCancelUrl = "https://cms.azdanapps.com/server/migs_paymentgateway_returnurl/cancel/" + orderId
+            // sessionData["interaction.returnUrl"] = interactionReturnUrl
+            // sessionData["interaction.cancelUrl"] = interactionCancelUrl
+
+            // migsPayment["migs_redirect_url"] = 'https://5843142.app.netsuite.com/app/site/hosting/scriptlet.nl?script=1339&deploy=1'
+
+            // customerName = getCustomerNam(customer)
+            // migsPayment["migs_customer"] = customerName // Not Mapped
+
+            // buildingName = getBuidlingName(buildingId) // Not Mapped
+            // sessionData["interaction.merchant.name"] = buildingName
+            // migsPayment["migs_building"] = buildingName
+
+            // sessionData["apiPassword"] = buildingTypeAcc[0].getValue('custrecord_az_cms_building_oaamapw') // Not Mapped
+            // migsPayment["migs_api_password"] = buildingTypeAcc[0].getValue('custrecord_az_cms_building_oaamapw')
+
+            // sessionData["order.amount"] = total // Not Mapped
+            // migsPayment["migs_amount"] = total
+
+            // var migs_amount = $("#vpc_Amount").val();
+            // var migs_merchant_id = $("#vpc_Merchant").val();
+            // var migs_payment_details = $("#payment_details").val();
+            // var migs_transaction_no = $("#vpc_MerchTxnRef").val();
+            // var from = "paymentlink";
+            // var migs_ama = $("#vpc_User").val();
+            // var migs_password = $("#vpc_Password").val();
+            // var migs_building = "";
+            // var migs_customer = "";
+            // //html += "debugger;"
+            // $.ajax({
+            //     type: "POST",
+            //     url: "https://cms.azdanapps.com/server/payment_gateway_migs",
+            //     data: {
+            //         "migs_merch_txn_ref": migs_transaction_no,
+            //         "migs_amount": migs_amount,
+            //         "migs_merchant_id": migs_merchant_id,
+            //         "migs_payment_details": migs_payment_details,
+            //         "migs_payment_from": from,
+            //         "migs_payment_object": paymentsObj,
+            //         "migs_ama": migs_ama,
+            //         "migs_ama_password": migs_password,
+            //     }
+            // }).done(function (resp) {
+            //     console.log("resp", resp);
+            //     console.log("resp._id", resp._id);
+
+            //     //  $("#payment_id").val(resp._id);
+            //     $("#payment_id").val(resp._id);
+
+            //     console.log($("#payment_id").val());
+
+            //     //  document.getElementById("payment_gateway").submit();
+            //     if (resp._id)
+            //         $("form")[0].submit();
+            // });
+        }
+
+        function generateUUID() {
+            var u = '', m = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx', i = 0, rb = Math.random() * 0xffffffff | 0;
+            while (i++ < 36) {
+                var c = m[i - 1], r = rb & 0xf, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                u += (c == '-' || c == '4') ? c : v.toString(16); rb = i % 8 == 0 ? Math.random() * 0xffffffff | 0 : rb >> 4
+            }
+            return u
+        }
+        function createSessionId(data) {
+            log.debug('data', data)
+            console.log("data", data)
+
+            var response = https.post({
+                body: JSON.stringify(data),
+                url: 'https://cms.azdanapps.com/server/migs_paymentgateway_hostedchekout/create_session_id?auth=H4iNGsU9FbZdjAo0qtYB',
+                headers: { "Content-Type": "application/json" }
+            })
+            return response
+        }
+        function createMigsRecord(data) {
+            log.debug('data', data)
+            var response = https.post({
+                body: JSON.stringify(data),
+                url: 'https://cms.azdanapps.com/server/migs_paymentgateway_hostedchekout?auth=H4iNGsU9FbZdjAo0qtYB',
+                headers: { "Content-Type": "application/json" }
+            })
+            return response
+        }
+    </script>
+</body>
+
+</html>
