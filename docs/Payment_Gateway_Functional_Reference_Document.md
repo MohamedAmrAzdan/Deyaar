@@ -1,9 +1,10 @@
 # Payment Gateway — Functional Reference Document
 
 **Project:** Deyaar CMS — NetSuite Payment Gateway Integration
-**Document Version:** 1.0
+**Document Version:** 1.1
 **Date:** 2026-03-08
 **Status:** For Review & Sign-Off
+**Change Summary (v1.1):** Added Section 19 — Payment Channel Integration Details (four channels, current vs target architecture, Normal Gateway fallback procedure). Updated Section 3, Section 5.1, and Section 17 with channel migration status and new open items.
 **Prepared By:** Technical Team
 **Audience:** Functional Consultants · Business Team · Contract Sign-Off
 
@@ -29,7 +30,8 @@
 16. [Validation Rules & Business Rules](#16-validation-rules--business-rules)
 17. [Assumptions & Open Items](#17-assumptions--open-items)
 18. [Glossary](#18-glossary)
-19. [Sign-Off](#19-sign-off)
+19. [Payment Channel Integration Details](#19-payment-channel-integration-details)
+20. [Sign-Off](#20-sign-off)
 
 ---
 
@@ -130,12 +132,14 @@ The Deyaar Payment Gateway integration connects NetSuite CMS to the **Network In
 
 The system recognises four payment source channels. The channel label is stored on the MIGS record for traceability.
 
-| Channel ID | Channel Name | Description |
-|---|---|---|
-| `FORM` | Customer Payment Form | Initiated via a NetSuite-hosted form |
-| `RESTLET` | DCM Mobile APP | Initiated via the mobile application through the RESTlet API |
-| `PORTAL` | Customer Portal | Initiated via the Deyaar self-service customer portal |
-| `PAYMENT_LINK` | Payment Link | Initiated via a shared payment link |
+| Channel ID | Channel Name | Entry Script | New PaymentGateway Module | Status |
+|---|---|---|---|---|
+| `FORM` | Customer Payment Form | `az_cms_sl_customer_payment_forms.js` | ✅ Integrated | Live on new module |
+| `RESTLET` | DCM Mobile APP | `channels/az_cms_rl_payment_restlet.js` | ✅ Integrated | Live on new module |
+| `PORTAL` | Customer Portal | `az_cms_sl_paymentgateway.js` | ⏳ Pending migration | Currently uses legacy `az_cms_tech_fee.js` |
+| `PAYMENT_LINK` | Payment Link | `az_cms_sl_paymentlink.js` | ⏳ Pending migration | Currently uses legacy `az_cms_tech_fee.js` |
+
+> See **Section 19** for a detailed breakdown of each channel's current implementation, integration approach, and migration notes.
 
 ---
 
@@ -161,9 +165,12 @@ The payment gateway supports two processing modes, determined automatically from
 
 ### 5.1 Normal Payment (Gateway Setup ID = 1)
 
+> **Important:** The Normal Gateway is an **enhancement and formalisation of the existing (legacy) payment setup**, implemented as a managed fallback mode. If any issue arises with Tech Fee Split processing — such as a configuration error, outlet connectivity problem, or split order rejection by the gateway — the building can be switched to Normal mode to keep payments flowing without interruption.
+
 - A single payment order is created for the full invoice amount.
 - A single outlet (Standard Outlet) is used.
 - No tech fee invoice or payment is generated in NetSuite.
+- Functionally equivalent to the legacy `az_cms_tech_fee.js` single-outlet flow, but executed through the new modular, configuration-driven architecture.
 
 ### 5.2 Tech Fee Split Payment (Gateway Setup ID = 2 or higher)
 
@@ -795,6 +802,11 @@ Timeout: 60 seconds. Retry policy: 3 attempts with 2-second delay between retrie
 | 6 | The MIGS record custom record type internal ID (`956`) referenced in the Order Logs Suitelet URL must be verified in the target account | **To Confirm** | Functional Consultant |
 | 7 | The custom maintenance URL feature (code is present but commented out in the payment gateway module) is not yet active in production | **Noted** | Business Team |
 | 8 | The `custbody_az_cms_invoicetype` field on the Invoice record is used for tech fee invoice deduplication; the stored value must match the activity ID (73 for Association, 74 for Utility/Fitout) | **To Confirm** | Functional Consultant |
+| 9 | The Customer Portal Suitelet (`az_cms_sl_paymentgateway.js`) currently uses the legacy `az_cms_tech_fee.js` library. Migration to the new PaymentGateway module is pending; timeline and scope to be agreed | **OPEN — Action Required** | Technical Team / Business Team |
+| 10 | The Payment Link Suitelet (`az_cms_sl_paymentlink.js`) currently uses the legacy `az_cms_tech_fee.js` library and hardcodes Invoice Type as Utility (2). Migration to the new PaymentGateway module is pending; timeline and scope to be agreed | **OPEN — Action Required** | Technical Team / Business Team |
+| 11 | The Customer Payment Forms channel (`az_cms_sl_customer_payment_forms.js`) hardcodes `invoiceTypeId = 1` (Association only). Confirm whether other invoice types are in scope for this channel | **To Confirm** | Business Team |
+| 12 | The QPF Redirect Page (`az_cms_sl_qpf_redirect_page.js`) calls the Network International order status API directly and does not use the shared PaymentGateway callback handler. Confirm whether this channel should be unified through the shared callback pipeline | **To Confirm** | Technical Team |
+| 13 | Normal Gateway mode serves as a fallback for Tech Fee Split. The procedure for switching a building from Tech Fee Split to Normal mode (Gateway Setup record update) must be documented in the Operations Runbook before go-live | **OPEN — Action Required** | Functional Consultant / Technical Team |
 
 ---
 
@@ -819,7 +831,162 @@ Timeout: 60 seconds. Retry policy: 3 attempts with 2-second delay between retrie
 
 ---
 
-## 19. Sign-Off
+## 19. Payment Channel Integration Details
+
+This section documents each of the four payment channels that use (or will use) the PaymentGateway module, their current implementation state, and how they integrate with the shared infrastructure.
+
+---
+
+### 19.1 Channel 1 — Customer Payment Form (Quick Pay Form)
+
+| Property | Detail |
+|---|---|
+| **Entry Script** | `Customer Payment Forms/az_cms_sl_customer_payment_forms.js` |
+| **Redirect Handler** | `Customer Payment Forms/az_cms_sl_qpf_redirect_page.js` |
+| **Module Used** | `PaymentGateway/main/az_cms_lib_payment_gateway_module` (new) |
+| **Integration Status** | ✅ Live on new PaymentGateway module |
+| **Invoice Type** | Hardcoded: `1` (Association only) |
+| **Authentication** | OTP-based (email or SMS) |
+
+**Flow:**
+1. Customer lands on the Quick Pay Form (public Suitelet, no NetSuite login required).
+2. Customer enters their registered **email or phone number**; a reCAPTCHA check is enforced.
+3. An **OTP is generated and sent** (email or SMS). OTP records are stored in NetSuite and have a short expiry (managed by `az_cms_sch_qpf_expireotp.js` scheduled script).
+4. Customer enters the OTP, which is verified against the stored record.
+5. On successful OTP verification, the customer sees their **open invoices** filtered by building.
+6. Customer selects invoices and submits. The script calls `paymentGateway.processPayment()` — the full PaymentGateway module — to create the payment order and MIGS record.
+7. Customer is redirected to Network International hosted checkout.
+8. On return, the **QPF Redirect Page** (`az_cms_sl_qpf_redirect_page.js`) retrieves the MIGS record and checks the order status directly via the Network International API, then renders a success/failure page.
+
+**Notes:**
+- The test customer (internal ID `30161`) has a special code path that forces invoice amounts to `1` AED for testing purposes.
+- The QPF redirect handler calls the Network International order status API independently (does not use the shared `PaymentCallbackHandler`). This is a known divergence from the new module pattern.
+
+---
+
+### 19.2 Channel 2 — DCM Mobile APP (RESTlet API)
+
+| Property | Detail |
+|---|---|
+| **Entry Script** | `PaymentGateway/channels/az_cms_rl_payment_restlet.js` |
+| **Redirect Handler** | `PaymentGateway/suitlets/az_cms_sl_payment_redirect.js` |
+| **Module Used** | `PaymentGateway/main/az_cms_lib_payment_gateway_module` (new) |
+| **Integration Status** | ✅ Live on new PaymentGateway module |
+| **Invoice Type** | Dynamic — passed by caller |
+| **Authentication** | NetSuite session token (RESTlet requires authorised caller) |
+
+**Flow:**
+1. Mobile app sends a `POST` request to the RESTlet with `buildingId`, `invoiceTypeId`, `customerId`, and an `invoices` array.
+2. RESTlet delegates to `paymentGateway.processPayment()`.
+3. Response includes `PaymentLink` URL, `OrderReference`, gateway type, and amounts.
+4. App opens the `PaymentLink` in an in-app browser.
+5. On completion, Network International redirects to the Payment Redirect Suitelet.
+6. Redirect Suitelet runs the full `PaymentCallbackHandler` pipeline (including tech fee creation if applicable) and renders the result page.
+
+**Endpoints exposed:**
+
+| Method | Purpose | Key Parameters |
+|---|---|---|
+| `POST` | Create payment order | `buildingId`, `invoiceTypeId`, `customerId`, `invoices[]` |
+| `GET` | Check payment status | `orderRef`, `buildingId`, `invoiceType` |
+| `GET` | Get tech fee message | `action=getTechFeeMessage`, `buildingId`, `invoiceType`, `baseAmount` |
+
+---
+
+### 19.3 Channel 3 — Customer Portal
+
+| Property | Detail |
+|---|---|
+| **Entry Script** | `az_cms_sl_paymentgateway.js` |
+| **Redirect Handler** | `az_cms_sl_redirect_page.js` (legacy) |
+| **Module Used** | `az_cms_tech_fee.js` (legacy shared library) |
+| **Integration Status** | ⏳ Pending migration to new PaymentGateway module |
+| **Invoice Type** | Dynamic — selected by customer via UI dropdown |
+| **Authentication** | NetSuite login session (tenant role `1032` or owner role `1042`) |
+
+**Current (Legacy) Flow:**
+1. Logged-in customer navigates to the Portal Suitelet.
+2. The Suitelet renders a form with **Building**, **Unit**, and **Invoice Type** filters.
+3. Customer selects invoices from the filtered list and submits.
+4. The script calls the legacy `az_cms_tech_fee.js` library to create the payment order directly against the Network International API using hardcoded outlet IDs from the Building record.
+5. A MIGS record is created and the customer is redirected to the payment checkout URL.
+
+**Post-Migration (Target) Flow:**
+- The entry script will call `paymentGateway.processPayment()` from the new module.
+- The redirect will be handled by the shared `az_cms_sl_payment_redirect.js` Suitelet.
+- Building configuration (outlets, API keys, tech fee %) will be read dynamically from the Gateway Setup and Building records.
+
+**Known Limitations of Current Implementation:**
+- Outlet IDs and API keys are read from hardcoded Building record fields rather than the unified Gateway Setup record.
+- No maintenance mode check is performed before payment initiation.
+- No tech fee split support; all payments go through a single outlet.
+
+---
+
+### 19.4 Channel 4 — Payment Link
+
+| Property | Detail |
+|---|---|
+| **Entry Script** | `az_cms_sl_paymentlink.js` |
+| **Redirect Handler** | Legacy redirect page |
+| **Module Used** | `az_cms_tech_fee.js` (legacy shared library) |
+| **Integration Status** | ⏳ Pending migration to new PaymentGateway module |
+| **Invoice Type** | Hardcoded: `2` (Utility only) |
+| **Authentication** | None (public link via UUID) |
+
+**Current (Legacy) Flow:**
+1. An administrator generates a payment link containing a **UUID** identifying the unit.
+2. Customer opens the link (no login required).
+3. The Suitelet reads the unit from the UUID, loads the HTML template from File Cabinet (`SuiteScripts/Payment Link/index.html`), and injects building and unit data.
+4. Customer selects invoices and submits.
+5. Invoice type is hardcoded as `2` (Utility); the legacy `az_cms_tech_fee.js` library creates the payment order.
+6. Customer is redirected to the checkout URL.
+
+**Post-Migration (Target) Flow:**
+- Invoice type should be made configurable (not hardcoded).
+- The entry script should call `paymentGateway.processPayment()` from the new module.
+- The shared redirect Suitelet should handle the payment callback, enabling tech fee support and unified MIGS lifecycle management.
+
+---
+
+### 19.5 Integration Architecture — Current vs Target
+
+```
+CURRENT STATE
+─────────────────────────────────────────────────────────────────────
+Customer Payment Form  ──► PaymentGateway Module  ──► Network Intl
+DCM Mobile APP         ──► PaymentGateway Module  ──► Network Intl
+Customer Portal        ──► az_cms_tech_fee.js (legacy) ──► Network Intl
+Payment Link           ──► az_cms_tech_fee.js (legacy) ──► Network Intl
+
+TARGET STATE (after migration)
+─────────────────────────────────────────────────────────────────────
+Customer Payment Form  ──►
+DCM Mobile APP         ──►
+Customer Portal        ──►  PaymentGateway Module  ──► Network Intl
+Payment Link           ──►
+```
+
+### 19.6 Normal Gateway — Fallback Procedure
+
+The **Normal Gateway** (Gateway Setup ID = 1) is the managed fallback mode for any building experiencing issues with Tech Fee Split processing. It preserves the same single-outlet behaviour as the legacy setup but runs through the new configuration-driven PaymentGateway module.
+
+**When to switch a building to Normal mode:**
+- Tech Fee Split outlet is unavailable or rejected by Network International.
+- Tech fee configuration is missing or incorrect on the Building record.
+- During initial go-live testing before split outlet credentials are provisioned.
+
+**How to switch:**
+1. Open the **Gateway Setup record** linked to the affected building.
+2. Change the **Gateway Setup ID** to `1` (Normal).
+3. Verify the building has a valid **Standard Outlet ID** and **Standard API Key** for the relevant invoice type.
+4. Payments will immediately route through the Normal (single-outlet) path on next attempt.
+
+> ⚠️ Switching to Normal mode **disables tech fee collection** for that building. Finance must be notified of any period during which tech fees were not collected.
+
+---
+
+## 20. Sign-Off
 
 This document has been reviewed and approved by the undersigned. By signing, each party confirms that the described functionality accurately represents the agreed scope and behaviour of the Deyaar CMS Payment Gateway integration, and that all open items listed in Section 17 have been discussed and assigned.
 
