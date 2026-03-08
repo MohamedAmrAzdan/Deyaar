@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Deyaar Customer Payment Portal - OTP Verification</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css" />
+
+    <style>
+        /* General Resets and Base Styles */
+        :root {
+            --primary-color: #3366CC;
+            --primary-dark: #2A52A3;
+            --secondary-color: #3366CC;
+            --text-color-light: #3366CC;
+            --light-gray-bg: #f4f6fa;
+            --border-color: #d1d5db;
+            --input-border: #ccc;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --focus-shadow: rgba(51, 102, 204, 0.4);
+            --error-color: #cc0000;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif; /* Modern, readable font */
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-gray-bg);
+            position: relative;
+            min-height: 100vh;
+            display: flex; /* Use flexbox for centering */
+            align-items: center; /* Center vertically */
+            justify-content: center; /* Center horizontally */
+        }
+        html::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: repeating-linear-gradient(
+                    135deg,
+                    rgba(51, 102, 204, 0.08),
+                    rgba(51, 102, 204, 0.08) 2px,
+                    transparent 1px,
+                    transparent 30px
+            );
+            z-index: -1;
+        }
+
+        /* Background Pattern */
+
+        /* Container for the form */
+        .container {
+            max-width: 400px; /* Consistent width with Step 1 */
+            width: 90%; /* Responsive width */
+            margin: 40px auto; /* Margin for non-flex fallback, flex will override */
+            background-color: white;
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            box-shadow: 0 4px 20px var(--shadow-color); /* Enhanced shadow */
+            border-radius: 8px; /* Consistent rounded corners */
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        header img {
+            max-width: 250px; /* Consistent logo size */
+            height: auto;
+            margin: 0 auto 15px;
+            display: block;
+        }
+
+        header p {
+            color: var(--text-color-light);
+            font-size: 15px;
+            margin: 0;
+        }
+
+        /* Verification Header (now for OTP) */
+        #verificationHeader { /* Preserve original ID */
+            text-align: center;
+            margin-bottom: 25px; /* Consistent spacing */
+        }
+
+        #verificationHeader h3 { /* Preserve original H3 */
+            color: black;
+            font-size: 24px; /* Consistent heading size */
+            margin: 0;
+        }
+
+        /* Input Fields */
+        .form-group { /* Added for consistent spacing */
+            margin-bottom: 20px;
+        }
+
+        label { /* New label for OTP input */
+            display: block;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input[type="email"],
+        input[type="tel"], /* Keep tel for the hidden phone input */
+        input[type="text"], /* For OTP input */
+        input[type="number"] /* For OTP input with inputmode="numeric" */
+        {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--input-border);
+            border-radius: 4px; /* Consistent rounded inputs */
+            font-size: 16px;
+            box-sizing: border-box;
+            height: 48px; /* Fixed height for consistency */
+            margin-bottom: 0 !important; /* Managed by form-group */
+            /* Removed original margin-bottom: 15px !important; from .iti input.iti__tel-input */
+            /* to ensure form-group takes control for consistent spacing. */
+            /* Add this if you want the `margin-bottom` for all inputs, not just intl-tel-input: */
+            /* margin-bottom: 15px; */
+        }
+        /* Specific override for intl-tel-input to align with new input styling */
+        .iti input.iti__tel-input {
+            margin-bottom: 0 !important; /* Override original hardcoded margin */
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px var(--focus-shadow); /* Consistent focus ring */
+        }
+
+        input.invalid { /* For future error handling if desired */
+            border-color: var(--error-color) !important;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.4) !important;
+        }
+
+        .error-message { /* For future error handling if desired */
+            color: var(--error-color);
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+            line-height: 1.4;
+        }
+
+        /* Button Styles */
+        .btn {
+            width: 100%;
+            background-color: #5D95E0;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 17px; /* Slightly larger font */
+            font-weight: 700; /* Bolder */
+            cursor: pointer;
+            letter-spacing: 0.5px; /* Reduced letter spacing */
+            border-radius: 8px; /* Consistent rounded corners */
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            margin-top: 25px; /* Space above button */
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px); /* Subtle lift effect */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15); /* More pronounced hover shadow */
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0); /* Press down effect */
+            box-shadow: none;
+        }
+
+        .btn:disabled {
+            background-color: #b0e7dc; /* Lighter disabled color */
+            cursor: not-allowed;
+            opacity: 0.8;
+            box-shadow: none;
+        }
+
+        .btn-secondary { /* New style for the "Go Back" button */
+            background-color: #D2D2D4; /* Gray for secondary action */
+            margin-top: 15px;
+            color: black;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary:active:not(:disabled) {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        /* reCAPTCHA (Not present on this page, but keeping styles if it were added later) */
+        .g-recaptcha {
+            margin: 25px auto 25px;
+            text-align: center;
+            transform: scale(0.9);
+            -webkit-transform: scale(0.9);
+            transform-origin: 0 0;
+            -webkit-transform-origin: 0 0;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            font-size: 13px;
+            color: #777;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 600px) {
+            body {
+                align-items: flex-start;
+                padding: 20px 0;
+            }
+
+            .container {
+                margin: 20px auto;
+                padding: 25px;
+                width: 95%;
+            }
+
+            header img {
+                max-width: 180px;
+            }
+
+            #verificationHeader h3 {
+                font-size: 22px;
+            }
+
+            .btn {
+                font-size: 15px;
+                padding: 14px 20px;
+            }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            50% { transform: translateX(4px); }
+            75% { transform: translateX(-4px); }
+        }
+        .otp-error {
+            border-color: #cc0000 !important;
+            animation: shake 0.3s ease;
+        }
+        #resendContainer {
+            font-size: 14px;
+            color: #666;
+        }
+        .btn.loading {
+            background-color: var(--primary-dark);
+            pointer-events: none;
+            position: relative;
+        }
+        .btn.loading::after {
+            content: '';
+            position: absolute;
+            right: 20px;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #fff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .resendLink {
+            color: #007bff;
+            cursor: pointer;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .resendLink:hover {
+            color: #0056b3;
+            text-decoration: underline;
+        }
+        .otp-box {
+            width: 48px;
+            height: 48px;
+            font-size: 20px;
+            text-align: center;
+            border: 1px solid var(--input-border);
+            border-radius: 4px;
+            outline: none;
+            transition: box-shadow 0.2s, border-color 0.2s;
+        }
+        .otp-box:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--focus-shadow);
+        }
+
+        @media (max-width: 375px) {
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <img src="https://5843142.app.netsuite.com/core/media/media.nl?id=4293&c=5843142&h=ovHVaIIEqcopsq_L7VbYMwj6Sp3MSHQtEDgHtezw15GNENu6" alt="Deyaar Logo" />
+    </header>
+
+    <form id="step1_form" action="{{SUITELET_URL}}" method="POST">
+
+        <div id="verificationHeader" style="text-align:center; margin-bottom: 15px;">
+            <h3 style="color: black; margin: 0;">{{VERIFY_TYPE}} Verification</h3>
+        </div>
+
+        <input type="email" name="email" id="email" value="{{EMAIL_VALUE}}" HIDDEN/>
+        <input type="tel" name="phone" id="phone" value="{{PHONE_VALUE}}" HIDDEN/>
+
+        <div class="form-group">
+            <div class="form-group">
+                <label for="otp">Enter OTP</label>
+                <div style="display:flex; gap:10px; justify-content:center;">
+                    <input type="text" maxlength="1" class="otp-box" id="otp1" inputmode="numeric" pattern="\d*">
+                    <input type="text" maxlength="1" class="otp-box" id="otp2" inputmode="numeric" pattern="\d*">
+                    <input type="text" maxlength="1" class="otp-box" id="otp3" inputmode="numeric" pattern="\d*">
+                    <input type="text" maxlength="1" class="otp-box" id="otp4" inputmode="numeric" pattern="\d*">
+                </div>
+                <!-- Hidden original OTP field so backend still works -->
+                <input type="hidden" name="otp" id="otp">
+                <div id="otpError" class="error-message" aria-live="polite">Please enter a valid 4-digit OTP.</div>
+            </div>
+<!--            <input-->
+<!--                    type="text"-->
+<!--                    name="otp"-->
+<!--                    id="otp"-->
+<!--                    placeholder="1234"-->
+<!--                    maxlength="4"-->
+<!--                    minlength="4"-->
+<!--                    pattern="\d{4}"-->
+<!--                    inputmode="numeric"-->
+<!--                    required-->
+<!--                    aria-label="One Time Password (OTP)"-->
+<!--            />-->
+<!--            <div id="otpError" class="error-message" aria-live="polite">Please enter a valid 4-digit OTP.</div>-->
+        </div>
+        <input type="hidden" name="cid" id="cid" value={{CUSTOMER_ID}} />
+        <input type="hidden" name="attempts" id="attempts" value={{CUSTOMER_ATTEMPTS}} />
+        <div id="popupMessage" style="
+    display:none;
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background-color: #4CAF50;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    font-size: 14px;
+    z-index: 9999;
+"></div>
+        <button type="submit" class="btn otp-status" id="Btn">Verify</button>
+
+        <button type="button" id="goBackButton" class="btn btn-secondary">Go Back</button>
+        <div id="resendContainer">
+            Didn’t receive the code? <span id="resendLink" class="resendLink">Resend</span>
+            <span id="countdown" style="margin-left:5px;color:#999;"></span>
+        </div>
+    </form>
+
+    <footer>
+        &copy; 2025 Deyaar. All rights reserved.
+    </footer>
+</div>
+
+
+<script src="https://www.google.com/recaptcha/api.js" defer async></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.19/js/intlTelInput.min.js"></script> <script>
+    $(document).ready(function () {
+        const otpInputs = document.querySelectorAll('.otp-box');
+
+
+        async function verifyOtpViaAjax({ email, phone, otp, customerId }) {
+            const suiteletUrl = '{{SUITELET_URL}}'+'&action=validateOtp'; // e.g., https://<account>.app.netsuite.com/app/site/hosting/scriptlet.nl?script=<SCRIPT_ID>&deploy=<DEPLOY_ID>&compid=<ACCOUNT_ID>&h=<HASH>
+            // Use POST so OTP isn't exposed in URL/history/logs
+            const res = await fetch(suiteletUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include', // if needed for same-origin authenticated calls
+                body: JSON.stringify({
+                    action: 'validateOtp',
+                    email: (email).trim(),
+                    phone: (phone).trim(),
+                    otp: (otp).trim(),
+                    customerId: customerId.trim()
+                })
+            });
+            console.log('res',res)
+
+            if (!res.ok) {
+                throw new Error('Network error while validating OTP');
+            }
+            return res.json(); // -> { success: boolean, message: string, customerId?: string }
+        }
+
+        // Original logic for verifyOTP
+        function verifyOTP(otp) {
+            // Updated to trim whitespace before checking length and pattern
+            const trimmedOtp = otp.trim();
+            if(trimmedOtp.length !== 4 || !/^\d{4}$/.test(trimmedOtp)) {
+                // Modified to use a dedicated error message function if implemented, otherwise alert
+                // For now, retaining alert as per original logic constraint
+                otpInputs.forEach(input => input.classList.add('otp-error'));
+                setTimeout(() => otpInputs.forEach(input => input.classList.remove('otp-error')), 300);
+                return false;
+            }
+            return true;
+        }
+
+        // Original #Btn click handler logic
+        $('#Btn').click(function (e) {
+            e.preventDefault(); // Keep preventDefault to allow custom validation/submission
+            const otp = $('#otp').val();
+            const x = verifyOTP(otp);
+            if(!x) {
+                // If using an inline error message for OTP, you'd show it here:
+                // document.getElementById('otp').classList.add('invalid');
+                // document.getElementById('otpError').style.display = 'block';
+                return;
+            }
+            // If using an inline error message, hide it if validation passes:
+            // document.getElementById('otp').classList.remove('invalid');
+            // document.getElementById('otpError').style.display = 'none';
+
+            // Original form submission preparation
+            const form = $('#step1_form');
+            const baseurl = form.attr('action');
+            const email = $('#email').val();
+            const phone = $('#phone').val();
+            let verifyTypeURL = email ? '&email=' + encodeURIComponent(email) : '&phone='+encodeURIComponent(phone);
+            const url = baseurl +'&action=search';
+
+            form.attr('action', url).off('submit').submit(); // original submission method
+        });
+        $('#goBackButton').click(function() {
+            // Get the base URL of the form's action.
+            // This assumes your "Step 1" page is served from the base SUITELET_URL
+            // and that it clears its fields when loaded without specific query parameters.
+            const form = $('#step1_form');
+            const baseurl = "{{SUITELET_URL}}"; // Grabs everything before the first '?'
+
+            // Navigate directly to the base URL of the previous page
+            window.location.href = baseurl;
+        });
+        function setLoading(buttonId, loading = true) {
+            const button = document.getElementById(buttonId); // Get button by ID
+            if (button) {
+                button.disabled = loading;
+                button.innerText = loading ? "Verifying..." : "Verify";
+            }
+
+        }
+        function showPopupMessage(message) {
+            const popup = $('#popupMessage');
+            popup.text(message).fadeIn();
+
+            setTimeout(function () {
+                popup.fadeOut();
+            }, 3000);
+        }
+        otpInputs.forEach((input, index) => {
+            input.addEventListener('input', e => {
+                let value = e.target.value.replace(/\D/g, ''); // numeric only
+                if (value.length > 1) {
+                    // Handle paste scenario
+                    const values = value.split('');
+                    otpInputs.forEach((box, i) => box.value = values[i] || '');
+                    updateOtpField();
+                } else {
+                    input.value = value;
+                    if (value && index < otpInputs.length - 1) otpInputs[index + 1].focus();
+                    updateOtpField();
+                }
+            });
+
+            input.addEventListener('paste', e => {
+                e.preventDefault();
+                const pasteData = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+                pasteData.split('').forEach((num, i) => {
+                    if (otpInputs[i]) otpInputs[i].value = num;
+                });
+                updateOtpField();
+            });
+
+            input.addEventListener('keydown', e => {
+                if (e.key === 'Backspace' && !input.value && index > 0) {
+                    otpInputs[index - 1].focus();
+                }
+            });
+        });
+        // otpInputs.forEach((input, index) => {
+        //     input.addEventListener('input', () => {
+        //         if (input.value.length === 1 && index < otpInputs.length - 1) {
+        //             otpInputs[index + 1].focus();
+        //         }
+        //         updateOtpField();
+        //     });
+        //
+        //     input.addEventListener('keydown', (e) => {
+        //         if (e.key === 'Backspace' && !input.value && index > 0) {
+        //             otpInputs[index - 1].focus();
+        //         }
+        //     });
+        // });
+        let attempts = 4 ;
+        function autoVerifyOtp() {
+            // if(attempts<=0){
+            //     showPopupMessage('Too Many Attempts, Try Again');
+            //     return;
+            // }
+            // attempts--;
+            const otpValue = document.getElementById('otp').value;
+            const email = (document.querySelector('#email')?.value || '').trim();
+            const phone = (document.querySelector('#phone')?.value || '').trim();
+            const cid = (document.querySelector('#cid')?.value || '').trim();
+
+            if (otpValue.length === 4) {
+                // Call your existing Ajax verify function
+                verifyOtpViaAjax({ email, phone, otp: otpValue,customerId:cid })
+                    .then(result => {
+                        if (result.success) {
+                            showPopupMessage('OTP verified successfully');
+                            const otp = $('#otp').val();
+                            const x = verifyOTP(otp);
+                            if(!x) {
+                                // If using an inline error message for OTP, you'd show it here:
+                                document.getElementById('otp').classList.add('invalid');
+                                document.getElementById('otpError').style.display = 'block';
+                                return;
+                            }
+                            // If using an inline error message, hide it if validation passes:
+                            document.getElementById('otp').classList.remove('invalid');
+                            document.getElementById('otpError').style.display = 'none';
+
+                            // Original form submission preparation
+                            const form = $('#step1_form');
+                            const baseurl = form.attr('action');
+                            const email = $('#email').val();
+                            const phone = $('#phone').val();
+                            let verifyTypeURL = email ? '&email=' + encodeURIComponent(email) : '&phone='+encodeURIComponent(phone);
+                            const url = baseurl +'&action=search';
+                            form.attr('action', url).off('submit').submit(); // original submission method
+
+                        } else {
+                            showPopupMessage(result.message || 'Invalid OTP');
+                            // Clear boxes for retry
+                            otpInputs.forEach(input => input.value = '');
+                            otpInputs[0].focus();
+                            updateOtpField();
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        showPopupMessage('Error verifying OTP. Please try again.');
+                    });
+            }
+        }
+        let countdown = 30;
+        function startCountdown() {
+            const countdownEl = document.getElementById('countdown');
+            const resendLink = document.getElementById('resendLink');
+            resendLink.style.pointerEvents = 'none';
+            const timer = setInterval(() => {
+                countdownEl.textContent = `(${countdown}s)`;
+                countdown--;
+                if (countdown < 0) {
+                    clearInterval(timer);
+                    countdownEl.textContent = '';
+                    resendLink.style.pointerEvents = 'auto';
+                }
+            }, 1000);
+        }
+        startCountdown();
+
+        function updateOtpField() {
+            const otpValue = Array.from(otpInputs).map(i => i.value).join('');
+            document.getElementById('otp').value = otpValue;
+
+            if (otpValue.length === 4) {
+                autoVerifyOtp();
+            }
+        }
+
+    });
+</script>
+</body>
+</html>

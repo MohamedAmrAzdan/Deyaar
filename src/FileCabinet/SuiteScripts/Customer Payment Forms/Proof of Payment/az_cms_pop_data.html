@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Customer Payment - Invoices & POP</title>
+    <style>
+        /* General Resets and Base Styles */
+        :root {
+            --primary-color:  #3366CC;
+            --primary-dark: #2A52A3;
+            --secondary-color: #3366CC;
+            --text-color-light: #3366CC;
+            --light-gray-bg: #f4f6fa;
+            --border-color: #d1d5db;
+            --input-border: #ccc;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --focus-shadow: rgba(51, 102, 204, 0.4);
+            --error-color: #cc0000;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-gray-bg);
+            position: relative;
+            min-height: 100vh;
+            line-height: 1.6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Background Pattern */
+        html::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: repeating-linear-gradient(
+                    135deg,
+                    rgba(51, 102, 204, 0.08),
+                    rgba(51, 102, 204, 0.08) 2px,
+                    transparent 1px,
+                    transparent 30px
+            );
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 850px;
+            width: 90%;
+            margin: 40px auto;
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 20px var(--shadow-color);
+            position: relative;
+            z-index: 1;
+            animation: fadeSlideIn 0.6s ease-out;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - 80px);
+            padding: 30px;
+        }
+
+        /* Master class for views */
+        .view {
+            display: none;
+        }
+        .view.active {
+            display: block;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        header img {
+            max-width: 250px;
+            height: auto;
+            margin: 0 auto 15px;
+            display: block;
+        }
+
+        header p {
+            color: var(--text-color-light);
+            font-size: 15px;
+            margin: 0;
+        }
+
+        /* Section and Form Elements */
+        h2 {
+            color: black;
+            margin-bottom: 25px;
+            font-size: 22px;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 20px;
+            padding-top: 0;
+            /*padding-bottom: 10px;*/
+            /*border-bottom: 3px solid var(--primary-color);*/
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            width: 24px;
+            height: 24px;
+            fill: var(--primary-color);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .required {
+            color: var(--error-color);
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--input-border);
+            border-radius: 4px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            height: 48px;
+            margin-bottom: 0;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px var(--focus-shadow);
+        }
+
+        input.invalid {
+            border-color: var(--error-color) !important;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.4) !important;
+        }
+
+        .currency-input {
+            position: relative;
+        }
+
+        .currency-input::before {
+            content: 'AED';
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-color);
+            font-weight: 600;
+            z-index: 1;
+        }
+
+        .currency-input input {
+            padding-left: 45px;
+        }
+
+        .file-upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 4px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: var(--light-gray-bg);
+            cursor: pointer;
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--primary-color);
+            background: rgba(51, 102, 204, 0.05);
+        }
+
+        .file-upload-area.dragover {
+            border-color: var(--primary-color);
+            background: rgba(51, 102, 204, 0.05);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 15px;
+            fill: var(--primary-color);
+        }
+
+        .upload-text {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-btn {
+            background: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+
+        .upload-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .uploaded-files {
+            margin-top: 15px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            background: var(--light-gray-bg);
+            border-radius: 4px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .file-name {
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+
+        .remove-file {
+            background: var(--error-color);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .remove-file:hover {
+            background: #990000;
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .input-error {
+            border-color: var(--error-color) !important;
+            box-shadow: 0 0 0 3px rgba(204, 0, 0, 0.4) !important;
+        }
+
+        .submit-section {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .document-group {
+            background: var(--light-gray-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 25px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .document-group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .document-group-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        .remove-document-btn {
+            background: var(--error-color);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .remove-document-btn:hover {
+            background: #990000;
+        }
+
+        /* Invoice-specific styles */
+        .invoice-list {
+            margin-bottom: 20px;
+        }
+
+        .invoice-header,
+        .invoice-item {
+            display: grid;
+            grid-template-columns: 0.2fr 0.6fr 1fr 1fr 1fr ;
+            gap: 10px;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            font-size: 14px;
+            border-radius: 5px;
+        }
+
+        .invoice-header {
+            font-weight: bold;
+            background-color: #f0f0f0;
+        }
+
+        .invoice-item input[type="checkbox"] {
+            transform: scale(0.6);
+            margin-left: 5px;
+        }
+
+        .invoice-total {
+            display: grid;
+            grid-template-columns:  0.2fr 0.6fr 1fr 1fr 1fr;
+            gap: 10px;
+            align-items: center;
+            padding: 12px 10px;
+            font-size: 15px;
+            background-color: #f9f9f9;
+            border-top: 5px solid #ccc;
+            border-bottom: 5px solid #ddd;
+            margin-top: 10px;
+        }
+
+        /* Button Styles */
+        .btn {
+            width: 100%;
+            background-color: #5D95E0;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            border-radius: 8px;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            margin-top: 25px;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        .btn:disabled {
+            background-color: #b0d2e7;
+            cursor: not-allowed;
+            opacity: 0.8;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background-color: #D2D2D4;
+            margin-top: 15px;
+            color: black;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary:active:not(:disabled) {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        .button-row .btn {
+            width: auto;
+            min-width: 120px;
+        }
+        .add-document-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .add-document-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .add-document-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+        /* Footer */
+        footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            font-size: 13px;
+            color: #777;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+        }
+        .scrollable-table {
+            max-height: 300px; /* Adjust this value as needed */
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        /* Responsive Adjustments */
+        @media (max-width: 600px) {
+            .container {
+                margin: 20px 15px;
+                padding: 20px;
+            }
+
+            h2 {
+                font-size: 18px;
+            }
+
+            .btn {
+                font-size: 16px;
+                padding: 12px 20px;
+            }
+
+            select, input {
+                font-size: 14px;
+            }
+
+            .invoice-header, .invoice-item {
+                grid-template-columns: 0.4fr 1fr 1fr 1fr;
+                font-size: 12px;
+            }
+
+            .invoice-header div:nth-child(4), .invoice-item div:nth-child(4),
+            .invoice-header div:nth-child(5), .invoice-item div:nth-child(5) {
+                display: none;
+            }
+
+            .invoice-total {
+                grid-template-columns: 0.4fr 1fr 1fr 1fr;
+            }
+
+            .button-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+        .field-group {
+            border-left: 4px solid #3366cc;
+            padding: 15px;
+            margin: 15px 0;
+            background: #eef3ff;
+            border-radius: 5px;
+        }
+
+        .field-group h3 {
+            margin-top: 0;
+            color: #3366cc;
+        }
+
+        .field-group legend {
+            margin-top: 0;
+            padding-top: 0;
+        }
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            padding-bottom: 10px;
+            counter-reset: step;
+        }
+
+        .stepper .step {
+            text-align: center;
+            flex: 1;
+            position: relative;
+        }
+
+        .stepper .step:before {
+            counter-increment: step;
+            content: counter(step);
+            display: inline-block;
+            width: 35px;
+            height: 35px;
+            line-height: 35px;
+            border-radius: 50%;
+            background: #ccc;
+            color: white;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .stepper .step.active:before,
+        .stepper .step.completed:before {
+            background: var(--primary-color);
+        }
+
+        .stepper .step::after {
+            content: "";
+            position: absolute;
+            top: 18px;
+            right: -50%;
+            width: 100%;
+            height: 3px;
+            background: #ccc;
+            z-index: -1;
+        }
+
+        .stepper .step:last-child::after {
+            display: none;
+        }
+
+        .stepper .step.completed::after {
+            background: var(--primary-color);
+        }
+        .step-content {
+            display: none;
+        }
+        .step-content.active {
+            display: block;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <img src="https://5843142.app.netsuite.com/core/media/media.nl?id=4293&c=5843142&h=ovHVaIIEqcopsq_L7VbYMwj6Sp3MSHQtEDgHtezw15GNENu6" alt="Deyaar Logo" />
+    </header>
+
+    <form id="paymentForm" action="{{SUITELET_URL}}" method="POST" enctype="multipart/form-data">
+        <!-- Hidden fields required for server-side processing -->
+        <input type="text" name="cid" value="{{CUSTOMER_ID}}"  HIDDEN="hidden"/>
+        <input type="hidden" name="unit" value="{{CUSTOMER_unit}}" />
+        <input type="hidden" name="building" value="{{CUSTOMER_BUILDING}}" />
+        <input type="hidden" name="otp" value="{{OTP_ID}}" />
+        <input type="hidden" name="email" value="{{EMAIL_VALUE}}" />
+        <input type="hidden" name="phone" value="{{PHONE_VALUE}}" />
+        <input type="hidden" name="activity Type" value="{{ACTIVITY_TYPE}}" />
+
+        <h2>Proof of Payment</h2>
+        <div class="stepper">
+            <div class="step active"></div>
+            <div class="step"></div>
+            <div class="step"></div>
+        </div>
+        <div class="step-content active" id="step1">
+
+            <div class="section">
+                <fieldset class="field-group">
+                    <legend class="section-title" >Invoices</legend>
+
+                    <div class="invoice-list" >
+                        <div class="invoice-header">
+                            <div>
+                                <input type="checkbox" id="selectAllInvoices" style="transform: scale(0.8); margin-right: 5px;">
+                            </div>
+                            <div>Date</div>
+                            <div>Document No.</div>
+                            <div>Name</div>
+                            <div>Amount Due</div>
+                        </div>
+                        <div class="scrollable-table">
+                            <!--INVOICE_OPTIONS-->
+                        </div>
+                        <div class="invoice-total">
+                            <div></div>
+                            <div></div>
+                            <div></div>
+                            <div style="text-align: right;"><strong>Total:</strong></div>
+                            <div style="font-weight: bold;">AED <span id="total-amount">0.00</span></div>
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+            <div class="button-row">
+                <button type="button" class="btn btn-secondary" onclick="window.history.back()">Back</button>
+                <button type="button" class="btn" id="nextToStep2" onclick="nextStep(2)" style="display: none;">Next</button>
+            </div>
+        </div>
+
+        <div class="step-content" id="step2">
+            <div class="section">
+                <fieldset class="field-group">
+                    <legend class="section-title" >Bank Information</legend>
+                    <div id="selectedInvoicesSummary">
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="bankName">Bank Name <span class="required">*</span></label>
+                            <input type="text" id="bankName" name="bankName" placeholder="Enter bank name" required>
+                            <div class="error-message" id="bankNameError">Please select your bank</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="accountName">Account Name <span class="required">*</span></label>
+                            <input type="text" id="accountName" name="accountName" placeholder="Enter account holder name" required>
+                            <div class="error-message" id="accountNameError">Please enter the account holder name</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="paymentDate">Payment Date <span class="required">*</span></label>
+                            <input type="date" id="paymentDate" name="paymentDate" required>
+                            <div class="error-message" id="paymentDateError">Please select the payment date</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="payeeAccount">Payee Account Number <span class="required">*</span></label>
+                            <input type="text" id="payeeAccount" name="payeeAccount" placeholder="Enter account number" required pattern="[0-9]+">
+                            <div class="error-message" id="payeeAccountError">Please enter a valid account number (numbers only)</div>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="paymentAmount">Payment Amount <span class="required">*</span></label>
+                            <div class="currency-input">
+                                <input type="number" id="paymentAmount" name="paymentAmount" placeholder="0.00" step="0.01" min="0" required readonly style="background-color: #f5f5f5; cursor: not-allowed;">
+                            </div>
+                            <div class="error-message" id="paymentAmountError">Please enter a valid payment amount</div>
+                            <small style="color: #666; font-size: 0.85rem; margin-top: 5px; display: block;">This amount is automatically set from your selected invoices.</small>
+                        </div>
+                    </div>
+                </fieldset>
+
+            </div>
+            <div class="button-row">
+                <button type="button" class="btn btn-secondary" onclick="prevStep(1)">Back</button>
+                <button type="button" class="btn" onclick="nextStep(3)">Next</button></div>
+        </div>
+
+        <div class="step-content" id="step3">
+            <div class="section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 class="section-title" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">
+                        <svg class="section-icon" viewBox="0 0 24 24">
+                            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                        </svg>
+                        Supporting Documents
+                    </h2>
+                    <button type="button" class="add-document-btn" id="addDocumentBtn" onclick="addDocumentGroup()">
+                        <svg style="width: 16px; height: 16px; margin-right: 5px;" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+                        </svg>
+                        Add Document
+                    </button>
+                </div>
+                <div id="documentGroups"></div>
+            </div>
+
+            <div class="button-row">
+                <button type="button" class="btn btn-secondary" onclick="prevStep(2)">Back</button>
+                <button type="submit" class="btn">Submit Proof of Payment</button>
+            </div>
+        </div>
+        <input type="hidden" name="invoice_data" id="invoice_data" />
+        <input type="hidden" name="action" value="submitInvoices" />
+    </form>
+
+    <footer>
+        &copy; 2025 Deyaar. All rights reserved.
+    </footer>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    let documentGroups = [];
+    let documentCounter = 0;
+    const maxDocumentGroups = 3;
+
+    // Global variable to store invoice total
+    let invoiceTotal = 0;
+    $(document).on('change', '#selectAllInvoices', function() {
+        const isChecked = $(this).is(':checked');
+        $('.invoice-checkbox').prop('checked', isChecked).trigger('change');
+    });
+    $(document).ready(function() {
+        // $('#invoiceView').addClass('active');
+
+        // Initialize with first document group for POP form
+        addDocumentGroup();
+        document.getElementById('paymentDate').max = new Date().toISOString().split('T')[0];
+
+        // Add real-time validation for bank fields
+        document.querySelectorAll('#bankName, #accountName, #paymentDate, #payeeAccount, #paymentAmount').forEach(input => {
+            input.addEventListener('blur', () => validateField(input));
+            input.addEventListener('input', () => clearError(input));
+        });
+
+        // Event listener for checkbox changes on invoice view
+        $(document).on('change', '.invoice-checkbox', function () {
+            let total = 0;
+            $('.invoice-checkbox:checked').each(function () {
+                total += parseFloat($(this).data('amount'));
+            });
+            invoiceTotal = total;
+            $('#total-amount').text(total.toFixed(2));
+// Show/hide Next button based on total amount
+            if (total > 0) {
+                $('#nextToStep2').show();
+            } else {
+                $('#nextToStep2').hide();
+            }        });
+
+        // Add event listeners to document amount fields for real-time validation
+        $(document).on('input change', '[id^="transactionAmount-"]', function () {
+            validateDocumentAmountsSum();
+        });
+
+        // Handle "Next" button click from invoice view
+        $('#nextToPop').click(function () {
+            const selectedInvoices = [];
+            let totalAmount = 0;
+            $('.invoice-checkbox:checked').each(function () {
+                selectedInvoices.push({
+                    id: $(this).data('id'),
+                    amount: parseFloat($(this).data('amount'))
+                });
+                totalAmount += parseFloat($(this).data('amount'));
+            });
+
+            // if (selectedInvoices.length > 0) {
+            //     $('#invoice_data').val(JSON.stringify(selectedInvoices));
+            //     $('#paymentAmount').val(totalAmount.toFixed(2));
+            //
+            //     // Hide invoice view and show POP view
+            //     $('#invoiceView').removeClass('active');
+            //     $('#popView').addClass('active');
+            //
+            //     // Update summary on the POP form
+            //     updatePopSummary(selectedInvoices, totalAmount);
+            // }
+        });
+
+        // Handle "Back" button click on pop view
+        $('#goBackButton').click(function () {
+            // $('#popView').removeClass('active');
+            // $('#invoiceView').addClass('active');
+        });
+        $(document).on('change', 'input[type="file"]', function (e) {
+            const fileInput = e.target;
+            if (fileInput.files && fileInput.files.length > 0) {
+                const originalFile = fileInput.files[0];
+                const sanitizedName = sanitizeFilename(originalFile.name);
+
+                // Only create new file if name changed
+                if (sanitizedName !== originalFile.name) {
+                    console.log('Sanitizing filename:', originalFile.name, '->', sanitizedName);
+
+                    const sanitizedFile = new File([originalFile], sanitizedName, {
+                        type: originalFile.type,
+                        lastModified: originalFile.lastModified
+                    });
+
+                    // Replace the file in the input
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(sanitizedFile);
+                    fileInput.files = dataTransfer.files;
+                }
+            }
+        });
+        function sanitizeFilename(filename = "Zulekha Colonnade - Form.pdf") {
+            // Only remove truly unsafe characters across OS (Windows is most restrictive)
+            var unsafeChars = /[\<\>\:\"\/\\\|\?\*]/g;
+
+            var safeFilename = filename.replace(unsafeChars, '_');
+
+            // Truncate if needed (NetSuite limit ~99 chars)
+            if (safeFilename.length >= 99) {
+                var extension = safeFilename.substring(safeFilename.lastIndexOf('.'));
+                var namePart = safeFilename.substring(0, safeFilename.lastIndexOf('.'));
+                safeFilename = namePart.substring(0, 99 - extension.length) + extension;
+            }
+
+            // Remove trailing periods (Windows issue)
+            safeFilename = safeFilename.replace(/\.+$/, '');
+
+            return safeFilename;
+        }
+
+        // Simple form submission - no JavaScript override
+        $('#paymentForm').submit(function (e) {
+            if (!validateForm()) {
+                e.preventDefault();
+                alert('Please fill in all required fields correctly.');
+                return false;
+            }
+
+            // Show loading indicator
+            const submitBtn = $(this).find('button[type="submit"]');
+            submitBtn.prop('disabled', true);
+            submitBtn.html('Submitting...');
+
+            // Let form submit naturally
+            return true;
+            // Form submission for POP form
+
+            //submitFormWithFiles();
+
+        });
+    })
+
+    function updatePopSummary(invoices, total) {
+        let summaryHtml = `
+        <div style="margin-bottom: 20px;">
+            <h3>Selected Invoices:</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background-color: #f2f2f2;">
+                        <th style="border: 1px solid #ddd; padding: 8px;">Invoice #</th>
+                        <th style="border: 1px solid #ddd; padding: 8px;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+
+        invoices.forEach(inv => {
+            summaryHtml += `
+            <tr>
+                <td style="border: 1px solid #ddd; padding: 8px;">${inv.id}</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">AED ${inv.amount.toFixed(2)}</td>
+            </tr>
+        `;
+        });
+
+        summaryHtml += `
+            <tr style="font-weight: bold;">
+                <td style="border: 1px solid #ddd; padding: 8px;">Total</td>
+                <td style="border: 1px solid #ddd; padding: 8px;">AED ${total.toFixed(2)}</td>
+            </tr>
+        </tbody>
+        </table>
+        </div>
+    `;
+
+        document.getElementById('selectedInvoicesSummary').innerHTML = summaryHtml;
+    }
+
+    function showStep(step) {
+        document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+        document.getElementById('step' + step).classList.add('active');
+
+        document.querySelectorAll('.stepper .step').forEach((el, idx) => {
+            console.log('stepper step', el +' ' +idx + '  + '+ el.classList)
+            el.classList.remove('active','completed');
+            if (idx + 1 < step) el.classList.add('completed');
+            if (idx + 1 === step) el.classList.add('active');
+            if (idx + 1 !== step) el.classList.add('hide');
+        });
+
+        // When moving to step 2 (Bank Info), map invoice total to payment amount
+        if (step === 2) {
+            $('#paymentAmount').val(invoiceTotal.toFixed(2));
+        }
+    }
+    function nextStep(step) { showStep(step); }
+    function prevStep(step) { showStep(step); }
+    function removeDocumentGroup(groupId) {
+        if (documentGroups.length <= 1) return;
+
+        // Remove from array
+        documentGroups = documentGroups.filter(group => group.id !== groupId);
+
+        // Remove from DOM
+        document.getElementById(groupId).remove();
+
+        // Update group titles
+        updateGroupTitles();
+
+        // Update add button state
+        updateAddButtonState();
+    }
+    function addDocumentGroup() {
+        if (documentGroups.length >= maxDocumentGroups) return;
+
+        documentCounter++;
+        const groupId = `doc-group-${documentCounter}`;
+
+        const documentGroup = {
+            id: groupId,
+            files: []
+        };
+
+        documentGroups.push(documentGroup);
+
+        const groupHtml = `
+            <div class="document-group" id="${groupId}">
+                <div class="document-group-header">
+                    <h3 class="document-group-title">Document Set ${documentGroups.length}</h3>
+                    ${documentGroups.length > 1 ? `<button type="button" class="remove-document-btn" onclick="removeDocumentGroup('${groupId}')">Remove</button>` : ''}
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="transactionRef-${documentCounter}">Transaction Reference <span class="required">*</span></label>
+                        <input type="text" id="transactionRef-${documentCounter}" name="transactionRef-${documentCounter}" placeholder="Enter transaction reference number" required>
+                        <div class="error-message" id="transactionRef-${documentCounter}Error">Please enter the transaction reference</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transactionAmount-${documentCounter}">Transaction Amount <span class="required">*</span></label>
+                        <div class="currency-input">
+                            <input type="number" id="transactionAmount-${documentCounter}" name="transactionAmount-${documentCounter}" placeholder="0.00" step="0.01" min="0" required>
+                        </div>
+                        <div class="error-message" id="transactionAmount-${documentCounter}Error">Please enter the transaction amount</div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Upload Document <span class="required">*</span></label>
+                        <div class="file-upload-area" id="fileUploadArea-${documentCounter}">
+                            <svg class="upload-icon" viewBox="0 0 24 24">
+                                <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                            </svg>
+                            <div class="upload-text">Drag and drop your file here or</div>
+                            <button type="button" class="upload-btn" onclick="document.getElementById('fileInput-${documentCounter}').click()">Choose File</button>
+                            <input type="file" id="fileInput-${documentCounter}" name="fileInput-${documentCounter}" class="file-input" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onchange="handleFileSelect(event, '${groupId}')" required>
+                        </div>
+                        <div class="uploaded-files" id="uploadedFiles-${documentCounter}"></div>
+                        <div class="error-message" id="fileError-${documentCounter}">Please upload a document</div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('documentGroups').insertAdjacentHTML('beforeend', groupHtml);
+
+        // Add event listeners for the new fields
+        const newFields = document.querySelectorAll(`#${groupId} input`);
+        newFields.forEach(input => {
+            input.addEventListener('blur', () => validateField(input));
+            input.addEventListener('input', () => clearError(input));
+        });
+
+        // Setup drag and drop for new upload area
+        setupFileUpload(documentCounter, groupId);
+
+        // Update add button state
+        updateAddButtonState();
+    }
+    function updateGroupTitles() {
+        documentGroups.forEach((group, index) => {
+            const groupElement = document.getElementById(group.id);
+            const titleElement = groupElement.querySelector('.document-group-title');
+            titleElement.textContent = `Document Set ${index + 1}`;
+        });
+    }
+    // STEP 1 - Enable Next only if invoices selected
+    function checkInvoicesSelected() {
+        const anyChecked = document.querySelectorAll('.invoice-checkbox:checked').length > 0;
+        document.querySelector('#step1 .btn').disabled = !anyChecked;
+    }
+    // $(document).on('change', '.invoice-checkbox', checkInvoicesSelected);
+
+    // STEP 2 - Enable Next only if bank fields valid
+    function checkBankInfoValid() {
+        const fields = ['bankName','accountName','paymentDate','payeeAccount','paymentAmount'];
+        let allValid = true;
+        fields.forEach(id => {
+            const f = document.getElementById(id);
+            if (!validateField(f)) allValid = false;
+        });
+        document.querySelector('#step2 .btn:last-child').disabled = !allValid;
+    }
+    // document.querySelectorAll('#step2 input').forEach(inp => {
+    //     inp.addEventListener('input', checkBankInfoValid);
+    //     inp.addEventListener('blur', checkBankInfoValid);
+    // });
+
+    // STEP 3 - Enable Submit only if all docs valid
+    function checkDocsValid() {
+        let allValid = true;
+        documentGroups.forEach(group => {
+            if (group.files.length === 0) allValid = false;
+            const counter = group.id.split('-')[2];
+            if (!validateField(document.getElementById(`transactionRef-${counter}`))) allValid = false;
+            if (!validateField(document.getElementById(`transactionAmount-${counter}`))) allValid = false;
+        });
+        document.querySelector('#step3 .btn[type="submit"]').disabled = !allValid;
+    }
+    //$(document).on('input change', '#step3 input', checkDocsValid);
+    function updateAddButtonState() {
+        const addBtn = document.getElementById('addDocumentBtn');
+        if (documentGroups.length >= maxDocumentGroups) {
+            addBtn.disabled = true;
+            addBtn.innerHTML = `
+                <svg style="width: 16px; height: 16px; margin-right: 5px;" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+                </svg>
+                Maximum Reached (${maxDocumentGroups})
+            `;
+        } else {
+            addBtn.disabled = false;
+            addBtn.innerHTML = `
+                <svg style="width: 16px; height: 16px; margin-right: 5px;" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+                </svg>
+                Add Document (${documentGroups.length}/${maxDocumentGroups})
+            `;
+        }
+    }
+
+    function setupFileUpload(counter, groupId) {
+        const fileUploadArea = document.getElementById(`fileUploadArea-${counter}`);
+
+        fileUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.add('dragover');
+        });
+
+        fileUploadArea.addEventListener('dragleave', () => {
+            fileUploadArea.classList.remove('dragover');
+        });
+
+        fileUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                handleFile(e.dataTransfer.files[0], groupId, counter);
+            }
+        });
+    }
+
+    function handleFileSelect(event, groupId) {
+        const counter = groupId.split('-')[2];
+        if (event.target.files.length > 0) {
+            handleFile(event.target.files[0], groupId, counter);
+        }
+    }
+
+    function handleFile(file, groupId, counter) {
+        if (!isValidFile(file)) {
+            showError(`fileInput-${counter}`, 'Invalid file type or size too large (max 10MB)');
+            return;
+        }
+
+        // Find the group and update its file
+        const group = documentGroups.find(g => g.id === groupId);
+        if (group) {
+            group.files = [file];
+
+            // Set the file to the actual input element for form submission
+            const fileInput = document.getElementById(`fileInput-${counter}`);
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            fileInput.files = dataTransfer.files;
+
+            displayFile(file, counter);
+            clearError(fileInput);
+            // group.files = [file]; // Only one file per group
+            // displayFile(file, counter);
+            // clearError(document.getElementById(`fileInput-${counter}`));
+        }
+    }
+
+    function isValidFile(file) {
+        const validTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+        const maxSize = 10 * 1024 * 1024; // 10MB
+
+        return validTypes.includes(file.type) && file.size <= maxSize;
+    }
+
+    function displayFile(file, counter) {
+        const uploadedFilesDiv = document.getElementById(`uploadedFiles-${counter}`);
+        uploadedFilesDiv.innerHTML = `
+            <div class="file-item">
+                <span class="file-name">${file.name}</span>
+                <button type="button" class="remove-file" onclick="removeFile('${counter}')">Remove</button>
+            </div>
+        `;
+
+        // Hide upload area
+        document.getElementById(`fileUploadArea-${counter}`).style.display = 'none';
+    }
+    function submitFormWithFiles() {
+        const form = document.getElementById('paymentForm');
+        const formData = new FormData();
+
+        // Add all regular form fields
+        const inputs = form.querySelectorAll('input:not([type="file"]), select, textarea');
+        inputs.forEach(input => {
+            if (input.name && input.value && input.type !== 'file') {
+                formData.append(input.name, input.value);
+            }
+        });
+
+        // Add selected invoices as checkboxes
+        $('.invoice-checkbox:checked').each(function() {
+            formData.append(this.name, this.value);
+        });
+
+        // Add files from document groups
+        let fileIndex = 1;
+        documentGroups.forEach((group) => {
+            if (group.files && group.files.length > 0) {
+                const file = group.files[0];
+                const counter = group.id.split('-')[2];
+
+                // Use the same naming convention as your file inputs
+                formData.append(`fileInput-${counter}`, file, file.name);
+                fileIndex++;
+            }
+        });
+
+        // Show loading indicator
+        const submitBtn = document.querySelector('#step3 .btn[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = 'Submitting...';
+
+        // Submit via fetch
+        fetch(form.action, {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => response.text())
+            .then(html => {
+                // Replace entire page with response (redirect page)
+                document.open();
+                document.write(html);
+                document.close();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while submitting the form. Please try again.');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            });
+    }
+    function removeFile(counter) {
+        // Find and clear the file from the group
+        const groupId = `doc-group-${counter}`;
+        const group = documentGroups.find(g => g.id === groupId);
+        if (group) {
+            group.files = [];
+        }
+
+        // Clear the file input
+        const fileInput = document.getElementById(`fileInput-${counter}`);
+        if (fileInput) {
+            fileInput.value = '';
+        }
+
+        document.getElementById(`uploadedFiles-${counter}`).innerHTML = '';
+        document.getElementById(`fileUploadArea-${counter}`).style.display = 'block';
+        // const groupId = `doc-group-${counter}`;
+        // const group = documentGroups.find(g => g.id === groupId);
+        // if (group) {
+        //     group.files = [];
+        // }
+        //
+        // // Clear the display and show upload area again
+        // document.getElementById(`uploadedFiles-${counter}`).innerHTML = '';
+        // document.getElementById(`fileUploadArea-${counter}`).style.display = 'block';
+    }
+
+    function validateDocumentAmountsSum() {
+        let documentTotal = 0;
+        let allFieldsFilled = true;
+
+        documentGroups.forEach((group, index) => {
+            const counter = group.id.split('-')[2];
+            const amountField = document.getElementById(`transactionAmount-${counter}`);
+            const amount = parseFloat(amountField.value);
+
+            if (amountField.value && !isNaN(amount)) {
+                documentTotal += amount;
+            } else {
+                allFieldsFilled = false;
+            }
+        });
+
+        // Only validate if all amount fields are filled
+        if (allFieldsFilled && documentGroups.length > 0) {
+            const difference = Math.abs(documentTotal - invoiceTotal);
+            // Allow for small floating point differences (0.01)
+            if (difference > 0.01) {
+                return {
+                    isValid: false,
+                    message: `Document amounts total (AED ${documentTotal.toFixed(2)}) must equal invoice total (AED ${invoiceTotal.toFixed(2)})`
+                };
+            }
+        }
+
+        return { isValid: true, message: '' };
+    }
+
+    function validateForm() {
+        let isValid = true;
+
+        // Validate bank information
+        const bankFields = ['bankName', 'accountName', 'paymentDate', 'payeeAccount', 'paymentAmount'];
+        bankFields.forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (!validateField(field)) {
+                isValid = false;
+            }
+        });
+
+        // Validate each document group
+        documentGroups.forEach((group, index) => {
+            const counter = group.id.split('-')[2];
+
+            // Validate transaction reference
+            const transactionRefField = document.getElementById(`transactionRef-${counter}`);
+            if (!validateField(transactionRefField)) {
+                isValid = false;
+            }
+
+            // Validate transaction amount
+            const transactionAmountField = document.getElementById(`transactionAmount-${counter}`);
+            if (!validateField(transactionAmountField)) {
+                isValid = false;
+            }
+
+            // Validate file upload
+            if (group.files.length === 0) {
+                showError(`fileInput-${counter}`, 'Please upload a document');
+                isValid = false;
+            }
+        });
+
+        // Validate that document amounts sum equals invoice total
+        const sumValidation = validateDocumentAmountsSum();
+        if (!sumValidation.isValid) {
+            alert(sumValidation.message);
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    function validateField(field) {
+        if (!field) return true;
+
+        const value = field.value.trim();
+        let isValid = true;
+
+        if (field.hasAttribute('required') && !value) {
+            // Find label by looking for previous sibling or by using for attribute
+            let labelText = field.id;
+            const labelElement = field.previousElementSibling;
+            if (labelElement && labelElement.tagName === 'LABEL') {
+                labelText = labelElement.textContent.replace(' *', '');
+            } else {
+                // Try to find label by 'for' attribute
+                const label = document.querySelector(`label[for="${field.id}"]`);
+                if (label) {
+                    labelText = label.textContent.replace(' *', '');
+                }
+            }
+            showError(field.id, `${labelText} is required`);
+            isValid = false;
+        } else if (field.type === 'number' && value && (isNaN(value) || parseFloat(value) <= 0)) {
+            showError(field.id, 'Please enter a valid positive number');
+            isValid = false;
+        } else if (field.id === 'payeeAccount' && value && !/^\d+$/.test(value)) {
+            showError(field.id, 'Account number should contain only numbers');
+            isValid = false;
+        } else if (field.type === 'date' && value) {
+            const selectedDate = new Date(value);
+            const today = new Date();
+            if (selectedDate > today) {
+                showError(field.id, 'Payment date cannot be in the future');
+                isValid = false;
+            }
+        }
+
+        if (isValid) {
+            clearError(field);
+        }
+
+        return isValid;
+    }
+
+    function showError(fieldId, message) {
+        const field = document.getElementById(fieldId);
+        const errorDiv = document.getElementById(fieldId + 'Error');
+
+        if (field) field.classList.add('input-error');
+        if (errorDiv) {
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+    }
+
+    function clearError(field) {
+        field.classList.remove('input-error');
+        const errorDiv = document.getElementById(field.id + 'Error');
+        if (errorDiv) {
+            errorDiv.style.display = 'none';
+        }
+    }
+
+
+</script>
+</body>
+</html>

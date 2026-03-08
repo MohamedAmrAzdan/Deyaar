@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thank You - Deyaar</title>
+    <style>
+        /* General Resets and Base Styles */
+        :root {
+            --primary-color: #3366CC;
+            --primary-dark: #2A52A3;
+            --secondary-color: #3366CC;
+            --text-color-light: #3366CC;
+            --light-gray-bg: #f4f6fa;
+            --border-color: #d1d5db;
+            --input-border: #ccc;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --focus-shadow: rgba(51, 102, 204, 0.4);
+            --error-color: #cc0000;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif; /* Modern, readable font */
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-gray-bg);
+            position: relative;
+            min-height: 100vh;
+            display: flex; /* Use flexbox for centering */
+            align-items: center; /* Center vertically */
+            justify-content: center; /* Center horizontally */
+        }
+
+        /* Background Pattern */
+        html::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: repeating-linear-gradient(
+                    135deg,
+                    rgba(51, 102, 204, 0.08),
+                    rgba(51, 102, 204, 0.08) 2px,
+                    transparent 1px,
+                    transparent 30px
+            );
+            z-index: -1;
+        }
+        /* Container for the form */
+        .container {
+            max-width: 400px; /* Consistent width with Step 1 */
+            width: 90%; /* Responsive width */
+            margin: 40px auto; /* Margin for non-flex fallback, flex will override */
+            background-color: white;
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            box-shadow: 0 4px 20px var(--shadow-color); /* Enhanced shadow */
+            border-radius: 8px; /* Consistent rounded corners */
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        header img {
+            max-width: 250px; /* Consistent logo size */
+            height: auto;
+            margin: 0 auto 15px;
+            display: block;
+        }
+
+        header p {
+            color: var(--text-color-light);
+            font-size: 15px;
+            margin: 0;
+        }
+
+        /* Verification Header (now for OTP) */
+        #verificationHeader { /* Preserve original ID */
+            margin-bottom: 25px; /* Consistent spacing */
+        }
+
+        h1 { /* Preserve original H3 */
+            text-align: center;
+
+            color: black;
+            font-size: 24px; /* Consistent heading size */
+            margin: 0;
+        }
+
+        /* Input Fields */
+        .form-group { /* Added for consistent spacing */
+            margin-bottom: 20px;
+        }
+
+        label { /* New label for OTP input */
+            display: block;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input[type="email"],
+        input[type="tel"], /* Keep tel for the hidden phone input */
+        input[type="text"], /* For OTP input */
+        input[type="number"] /* For OTP input with inputmode="numeric" */
+        {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--input-border);
+            border-radius: 4px; /* Consistent rounded inputs */
+            font-size: 16px;
+            box-sizing: border-box;
+            height: 48px; /* Fixed height for consistency */
+            margin-bottom: 0 !important; /* Managed by form-group */
+            /* Removed original margin-bottom: 15px !important; from .iti input.iti__tel-input */
+            /* to ensure form-group takes control for consistent spacing. */
+            /* Add this if you want the `margin-bottom` for all inputs, not just intl-tel-input: */
+            /* margin-bottom: 15px; */
+        }
+        /* Specific override for intl-tel-input to align with new input styling */
+        .iti input.iti__tel-input {
+            margin-bottom: 0 !important; /* Override original hardcoded margin */
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px var(--focus-shadow); /* Consistent focus ring */
+        }
+
+        input.invalid { /* For future error handling if desired */
+            border-color: var(--error-color) !important;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.4) !important;
+        }
+
+        .error-message { /* For future error handling if desired */
+            color: var(--error-color);
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+            line-height: 1.4;
+        }
+
+        /* Button Styles */
+        .btn {
+            width: 100%;
+            background-color: #5D95E0;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 17px; /* Slightly larger font */
+            font-weight: 700; /* Bolder */
+            cursor: pointer;
+            letter-spacing: 0.5px; /* Reduced letter spacing */
+            border-radius: 8px; /* Consistent rounded corners */
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            margin-top: 25px; /* Space above button */
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px); /* Subtle lift effect */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15); /* More pronounced hover shadow */
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0); /* Press down effect */
+            box-shadow: none;
+        }
+
+        .btn:disabled {
+            background-color: #b0e7dc; /* Lighter disabled color */
+            cursor: not-allowed;
+            opacity: 0.8;
+            box-shadow: none;
+        }
+
+        .btn-secondary { /* New style for the "Go Back" button */
+            background-color: #D2D2D4; /* Gray for secondary action */
+            margin-top: 15px;
+            color: black;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary:active:not(:disabled) {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        /* reCAPTCHA (Not present on this page, but keeping styles if it were added later) */
+        .g-recaptcha {
+            margin: 25px auto 25px;
+            text-align: center;
+            transform: scale(0.9);
+            -webkit-transform: scale(0.9);
+            transform-origin: 0 0;
+            -webkit-transform-origin: 0 0;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            font-size: 13px;
+            color: #777;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 600px) {
+            body {
+                align-items: flex-start;
+                padding: 20px 0;
+            }
+
+            .container {
+                margin: 20px auto;
+                padding: 25px;
+                width: 95%;
+            }
+
+            header img {
+                max-width: 180px;
+            }
+
+            #verificationHeader h3 {
+                font-size: 22px;
+            }
+
+            .btn {
+                font-size: 15px;
+                padding: 14px 20px;
+            }
+        }
+        .btn-secondary { /* New style for the "Go Back" button */
+            background-color: #D2D2D4; /* Gray for secondary action */
+            margin-top: 15px; /* Space between primary and secondary buttons */
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #D2D2D4; /* Gray for secondary action */
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary:active:not(:disabled) {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+        @media (max-width: 375px) {
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+        <header>
+            <img src="https://5843142.app.netsuite.com/core/media/media.nl?id=4293&c=5843142&h=ovHVaIIEqcopsq_L7VbYMwj6Sp3MSHQtEDgHtezw15GNENu6" alt="Deyaar Logo" />
+        </header>
+
+
+    <h1>/**title**/</h1>
+    <p>/**message**/</p>
+    <div style="display: flex; justify-content: space-between;">
+        <button type="button" id="goBackButton" class="btn btn-secondary" >Back</button>
+    </div>
+
+    <footer>
+        &copy; 2025 Deyaar. All rights reserved.
+    </footer>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+$('#goBackButton').click(function() {
+// Get the base URL of the form's action.
+// This assumes your "Step 1" page is served from the base SUITELET_URL
+// and that it clears its fields when loaded without specific query parameters.
+const form = $('#step2_form');
+const baseurl = "{{SUITELET_URL}}"; // Grabs everything before the first '?'
+
+// Navigate directly to the base URL of the previous page
+window.location.href = baseurl;
+});
+</script>
+</body>
+</html>

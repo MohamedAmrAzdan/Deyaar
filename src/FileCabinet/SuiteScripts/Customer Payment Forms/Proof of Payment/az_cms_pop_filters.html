@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Customer Payment - Step 2</title>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        select:invalid {
+            color: gray;
+        }
+        select option {
+            color: black;
+            opacity: 1;
+        }
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 16px;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+        }
+        input[type="hidden"] {
+            display: none;
+        }
+        .select2-container .select2-selection--single {
+            height: 46px !important;
+            border: 1px solid #ccc !important;
+            border-radius: 3px !important;
+            padding: 8px 12px !important;
+            font-size: 16px !important;
+            box-sizing: border-box;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 28px !important;
+            color: #333 !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 46px !important;
+            right: 10px !important;
+        }
+        .select2-dropdown {
+            border: 1px solid #ccc !important;
+            font-size: 16px !important;
+            border-radius: 0 0 4px 4px !important;
+        }
+        .select2-results__option--highlighted {
+            background-color: #5D95E0 !important;
+            color: white !important;
+        }
+        .select2-container {
+            margin-bottom: 15px !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__placeholder {
+            color: gray !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: black;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered:empty {
+            color: gray !important;
+        }
+        .select2-container--default .select2-selection--single:focus,
+        .select2-container--default .select2-selection--single:focus-visible {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15); /* More pronounced hover shadow */
+            outline: none;
+        }
+
+
+        @media only screen and (max-width: 600px) {
+            .container {
+                margin: 20px 15px;
+                padding: 20px;
+            }
+
+
+
+            .btn {
+                font-size: 16px;
+                padding: 12px 20px;
+            }
+
+            select {
+                font-size: 14px;
+            }
+        }
+        :root {
+            --primary-color: #3366CC;
+            --primary-dark: #2A52A3;
+            --secondary-color: #3366CC;
+            --text-color-light: #3366CC;
+            --light-gray-bg: #f4f6fa;
+            --border-color: #d1d5db;
+            --input-border: #ccc;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --focus-shadow: rgba(51, 102, 204, 0.4);
+            --error-color: #cc0000;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        html::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: repeating-linear-gradient(
+                    135deg,
+                    rgba(51, 102, 204, 0.08),
+                    rgba(51, 102, 204, 0.08) 2px,
+                    transparent 1px,
+                    transparent 30px
+            );
+            z-index: -1;
+        }
+        body {
+            font-family: 'Inter', sans-serif; /* Modern, readable font */
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-gray-bg);
+            position: relative;
+            min-height: 100vh;
+            display: flex; /* Use flexbox for centering */
+            align-items: center; /* Center vertically */
+            justify-content: center; /* Center horizontally */
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .container {
+            max-width: 400px; /* Slightly wider for better spacing */
+            width: 90%; /* Responsive width */
+            margin: 40px auto; /* Margin for non-flex fallback, flex will override */
+            background-color: white;
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            box-shadow: 0 4px 20px var(--shadow-color); /* Enhanced shadow */
+            border-radius: 8px; /* Slightly rounded corners for the container */
+            position: relative;
+            z-index: 1;
+            animation: fadeSlideIn 0.6s ease-out;
+
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+        header img {
+            max-width: 250px; /* Slightly smaller logo */
+            height: auto;
+            margin: 0 auto 15px;
+            display: block;
+        }
+        header p {
+            color: black;
+            font-size: 15px;
+            margin: 0; /* Remove default paragraph margin */
+        }
+        h2 { /* Preserve original H3 */
+            text-align: center;
+            color: black;
+            margin-bottom: 25px; /* Consistent spacing */
+
+            font-size: 24px; /* Consistent heading size */
+
+        }
+
+        label { /* New label for OTP input */
+            display: block;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .btn {
+            width: 100%;
+            background-color: #5D95E0;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 17px; /* Slightly larger font */
+            font-weight: 700; /* Bolder */
+            cursor: pointer;
+            letter-spacing: 0.5px; /* Reduced letter spacing */
+            border-radius: 8px; /* Consistent rounded corners */
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            margin-top: 25px; /* Space above button */
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px); /* Subtle lift effect */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15); /* More pronounced hover shadow */
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0); /* Press down effect */
+            box-shadow: none;
+        }
+
+        .btn:disabled {
+            background-color: #b0d2e7; /* Lighter disabled color */
+            cursor: not-allowed;
+            opacity: 0.8; /* Subtle opacity change */
+            box-shadow: none;
+        }
+
+        .btn-secondary { /* New style for the "Go Back" button */
+            background-color: #D2D2D4; /* Gray for secondary action */
+            margin-top: 15px;
+            color: black;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary:active:not(:disabled) {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            font-size: 13px;
+            color: #777;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 600px) {
+            body {
+                align-items: flex-start;
+                padding: 20px 0;
+            }
+
+            .container {
+                margin: 20px auto;
+                padding: 25px;
+                width: 95%;
+            }
+
+            header img {
+                max-width: 180px;
+            }
+
+            #verificationHeader h2 {
+                font-size: 24px;
+                margin-bottom: 30px;
+            }
+
+            .btn {
+                font-size: 15px;
+                padding: 14px 20px;
+            }
+        }
+
+        @media (max-width: 375px) {
+            .container {
+                padding: 15px;
+            }
+            h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <img src="https://5843142.app.netsuite.com/core/media/media.nl?id=4293&c=5843142&h=ovHVaIIEqcopsq_L7VbYMwj6Sp3MSHQtEDgHtezw15GNENu6" alt="Deyaar Logo" />
+    </header>
+
+    <form id="step2_form" action="{{SUITELET_URL}}" method="POST">
+        <div id="verificationHeader"><h2 align="center">Category</h2></div>
+
+        <select name="building" id="building" required>
+            <option value="">Building</option>
+            <!--BUILDING_OPTIONS-->
+        </select>
+
+        <select name="Activity Type" id="activity Type" required>
+            <option value="">Activity Type</option>
+
+            <!--ACTIVITY_TYPE_OPTIONS-->
+        </select>
+
+        <input type="hidden" name="cid" id="cid" value={{CUSTOMER_ID}} />
+        <input type="hidden" name="otp" id="otp" value={{OTP_ID}} />
+        <input type="hidden" name="email" id="email" value={{EMAIL_VALUE}} />
+        <input type="hidden" name="phone" id="phone" value={{PHONE_VALUE}} />
+
+        <button type="submit" class="btn">Continue</button>
+        <button type="button" id="goBackButton" class="btn btn-secondary">Back</button>
+
+    </form>
+
+    <footer>
+        &copy; 2025 Deyaar. All rights reserved.
+    </footer>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<!--UNIT_JSON_DATA-->
+
+<script>
+    console.log('allUnits', allUnits);
+    function filterUnitsByBuilding(buildingId) {
+        try {
+            console.log('buildingId',buildingId);
+            const unitSelect = document.getElementById('unit');
+            unitSelect.innerHTML = '<option value="" disabled selected hidden>Unit</option>';
+
+            allUnits
+                .filter(u => String(u.buildingId) === String(buildingId))
+                .forEach(u => {
+                    const opt = document.createElement('option');
+                    opt.value = u.id;
+                    opt.textContent = u.name;
+                    unitSelect.appendChild(opt);
+                });
+        }catch(e) {console.log(e)}
+    }
+
+    $(document).ready(function () {
+        $('#building').select2();
+        // Add event handler AFTER select2 is initialized
+        $('#building').on('change', function () {
+            const buildingId = $(this).val();
+            console.log('buildingId', buildingId);
+            filterUnitsByBuilding(buildingId);
+        });
+        $('#unit').select2();
+
+        $('#step2_form').submit(function (event) {
+            event.preventDefault(); // Always prevent default first
+
+            let id = $('#cid').val();
+            let unit = $('#unit').val();
+            let building = $('#building').val();
+            let currentUrl = document.URL;
+            let form = this;
+            let baseUrl = form.action;
+            console.log('baseUrl', baseUrl);
+            let newAction = baseUrl +
+                "&action=filter";
+            // Update and submit
+            form.action = newAction;
+
+            form.submit();
+        });
+        $('#goBackButton').click(function() {
+            // Get the base URL of the form's action.
+            // This assumes your "Step 1" page is served from the base SUITELET_URL
+            // and that it clears its fields when loaded without specific query parameters.
+            const form = $('#step2_form');
+            const baseurl = "{{SUITELET_URL}}"; // Grabs everything before the first '?'
+
+            // Navigate directly to the base URL of the previous page
+            window.location.href = baseurl;
+        });
+
+    });
+
+</script>
+</body>
+</html>

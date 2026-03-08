@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Deyaar - Proof of Payment</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css" />
+
+    <style>
+        /* General Resets and Base Styles */
+        :root {
+            --primary-color: #3366CC;
+            --primary-dark: #2A52A3;
+            --secondary-color: #3366CC;
+            --text-color-light: #3366CC;
+            --light-gray-bg: #f4f6fa;
+            --border-color: #d1d5db;
+            --input-border: #ccc;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --focus-shadow: rgba(51, 102, 204, 0.4);
+            --error-color: #cc0000;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif; /* Modern, readable font */
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-gray-bg);
+            position: relative;
+            min-height: 100vh;
+            display: flex; /* Use flexbox for centering */
+            align-items: center; /* Center vertically */
+            justify-content: center; /* Center horizontally */
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .container
+        {
+            animation: fadeSlideIn 0.6s ease-out;
+        }
+        /* Background Pattern */
+        html::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: repeating-linear-gradient(
+                    135deg,
+                    rgba(51, 102, 204, 0.08),
+                    rgba(51, 102, 204, 0.08) 2px,
+                    transparent 1px,
+                    transparent 30px
+            );
+            z-index: -1;
+        }
+
+        /* Container for the form */
+        .container {
+            max-width: 400px; /* Slightly wider for better spacing */
+            width: 90%; /* Responsive width */
+            margin: 40px auto; /* Margin for non-flex fallback, flex will override */
+            background-color: white;
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            box-shadow: 0 4px 20px var(--shadow-color); /* Enhanced shadow */
+            border-radius: 8px; /* Slightly rounded corners for the container */
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        header img {
+            max-width: 250px; /* Slightly smaller logo */
+            height: auto;
+            margin: 0 auto 15px;
+            display: block;
+        }
+
+        header p {
+            color: black;
+            font-size: 15px;
+            margin: 0; /* Remove default paragraph margin */
+        }
+
+        /* Verification Heading */
+        #verificationHeader { /* Preserve original ID */
+            text-align: center;
+            margin-bottom: 25px; /* Increased margin for better separation */
+        }
+
+        #verificationHeader h3 { /* Preserve original H3 */
+            color: black;
+            font-size: 24px; /* Larger, more prominent heading */
+            margin: 0;
+        }
+
+        /* Toggle Buttons */
+        .toggle-buttons {
+            display: flex;
+            margin-bottom: 25px; /* Increased margin */
+            background-color: #f0f0f0; /* Subtle background for the toggles */
+            border-radius: 8px; /* Rounded corners for the toggle container */
+            overflow: hidden; /* Ensures buttons conform to border-radius */
+        }
+
+        .toggle-buttons button {
+            flex: 1; /* Distribute space equally */
+            background-color: transparent; /* Default transparent */
+            color: #555; /* Default text color */
+            border: none;
+            padding: 14px 10px; /* More padding */
+            font-weight: 600; /* Slightly bolder */
+            cursor: pointer;
+            transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+            font-size: 15px;
+            border-radius: 8px; /* Individual button rounding */
+        }
+
+        .toggle-buttons button.active {
+            background-color: #5D95E0;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow for active state */
+        }
+
+        /* Input Fields */
+        .form-group {
+            margin-bottom: 20px; /* Consistent spacing for form groups */
+        }
+
+        label {
+            display: block; /* Ensures label is on its own line */
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px; /* Space between label and input */
+            font-weight: 600;
+        }
+        input[type="email"],
+        input[type="tel"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--input-border);
+            border-radius: 4px; /* Slightly more rounded inputs */
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            height: 48px; /* Fixed height for consistency */
+            margin-bottom: 0 !important; /* Remove default margin to be handled by form-group */
+        }
+        input[type="email"]:focus,
+        input[type="tel"]:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px var(--focus-shadow); /* More prominent focus ring */
+        }
+
+        input.invalid {
+            border-color: var(--error-color) !important;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.4) !important; /* Red focus for errors */
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 13px;
+            margin-top: 5px;
+            display: none; /* Hidden by default */
+            line-height: 1.4;
+        }
+
+        /* intl-tel-input specific styles */
+        .iti {
+            width: 100% !important;
+        }
+        .iti input.iti__tel-input {
+            width: 100% !important;
+            box-sizing: border-box !important;
+            padding: 12px !important;
+            border: 1px solid var(--input-border) !important;
+            border-radius: 4px !important; /* Match other inputs */
+            font-size: 16px !important;
+            margin-bottom: 0 !important; /* Handled by .form-group */
+            height: 48px; /* Fixed height for consistency */
+        }
+        .iti__flag-container {
+            height: 100%; /* Ensure flag aligns with input height */
+        }
+        .iti__selected-flag {
+            border-radius: 4px 0 0 4px; /* Match input border radius */
+        }
+
+        /* Button Styles */
+        .btn {
+            width: 100%;
+            background-color: #5D95E0;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 17px; /* Slightly larger font */
+            font-weight: 700; /* Bolder */
+            cursor: pointer;
+            letter-spacing: 0.5px; /* Reduced letter spacing */
+            border-radius: 8px; /* Consistent rounded corners */
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            margin-top: 25px; /* Space above button */
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px); /* Subtle lift effect */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15); /* More pronounced hover shadow */
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0); /* Press down effect */
+            box-shadow: none;
+        }
+
+        .btn:disabled {
+            background-color: #b0d2e7; /* Lighter disabled color */
+            cursor: not-allowed;
+            opacity: 0.8; /* Subtle opacity change */
+            box-shadow: none;
+        }
+
+        /* reCAPTCHA */
+        .g-recaptcha {
+            margin: 25px auto 25px; /* Consistent vertical spacing */
+            text-align: center;
+            /* Adjust scale for better fit on various screens without overriding original styles excessively */
+            transform: scale(0.9); /* Slightly reduced scale for reCAPTCHA */
+            -webkit-transform: scale(0.9);
+            transform-origin: 0 0;
+            -webkit-transform-origin: 0 0;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            font-size: 13px;
+            color: #777;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 600px) {
+            body {
+                align-items: flex-start; /* Align to top on small screens to prevent content squishing */
+                padding: 20px 0; /* Add some top/bottom padding */
+            }
+
+            .container {
+                margin: 20px auto; /* Adjust margin for smaller screens */
+                padding: 25px;
+                width: 95%; /* Wider on very small screens */
+            }
+
+            header img {
+                max-width: 180px;
+            }
+
+            #verificationHeader h3 { /* Preserve original ID and H3 */
+                font-size: 22px;
+            }
+
+            .toggle-buttons button {
+                font-size: 14px;
+                padding: 12px 8px;
+            }
+
+            .btn {
+                font-size: 15px;
+                padding: 14px 20px;
+            }
+
+            .g-recaptcha {
+                transform: scale(0.85); /* Adjust reCAPTCHA scale for smaller screens */
+                -webkit-transform: scale(0.85);
+            }
+        }
+
+        @media (max-width: 375px) {
+            .container {
+                padding: 15px;
+            }
+            .toggle-buttons button {
+                font-size: 13px;
+                padding: 10px 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <img src="https://5843142.app.netsuite.com/core/media/media.nl?id=4293&c=5843142&h=ovHVaIIEqcopsq_L7VbYMwj6Sp3MSHQtEDgHtezw15GNENu6" alt="Deyaar Logo" />
+    </header>
+
+    <form id="step1_form" action="{{SUITELET_URL}}" method="POST">
+        <div id="verificationHeader"> <h3 style=" margin: 0;">Verification</h3> </div>
+
+        <div class="toggle-buttons" role="tablist">
+            <button type="button" id="toggleEmail" class="active" role="tab" aria-selected="true" aria-controls="emailSection">Email</button>
+            <button type="button" id="togglePhone" role="tab" aria-selected="false" aria-controls="phoneSection">Phone</button>
+        </div>
+
+        <div id="emailSection" class="form-group" role="tabpanel" aria-labelledby="toggleEmail">
+            <label for="email">Email Address</label>
+            <input type="email" name="email" id="email" placeholder="yourname@example.com" autocomplete="email" />
+            <div id="emailError" class="error-message" aria-live="polite">Please enter a valid email address.</div>
+        </div>
+
+        <div id="phoneSection" class="form-group" style="display: none;" role="tabpanel" aria-labelledby="togglePhone">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone" autocomplete="tel" />
+            <div id="phoneError" class="error-message" aria-live="polite">Please enter a valid phone number.</div>
+        </div>
+        <script src="https://www.google.com/recaptcha/api.js?render=6LchBaQrAAAAAE0FzeVF3TcN2sgRN3eFlGT42HPt"></script>
+
+        <!-- Hidden input to store reCAPTCHA token -->
+        <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response" />
+
+        <script>
+            grecaptcha.ready(function () {
+                grecaptcha.execute('6LchBaQrAAAAAE0FzeVF3TcN2sgRN3eFlGT42HPt', { action: 'submit' })
+                    .then(function (token) {
+                        document.getElementById('g-recaptcha-response').value = token;
+                    });
+            });
+        </script>
+
+        <div><button type="submit" class="btn" id="phoneBtn" hidden>Send OTP</button></div>
+        <button type="submit" class="btn" id="emailBtn">Send OTP</button>
+    </form>
+
+    <footer>
+        &copy; 2025 Deyaar. All rights reserved.
+    </footer>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js"></script> <script>
+    // Only essential changes to interact with new error message elements
+    $(document).ready(function () {
+        const phoneInput = document.querySelector("#phone"); // Vanilla JS for intlTelInput
+        const emailInput = document.getElementById("email"); // Vanilla JS for input listener
+        const toggleEmailBtn = document.getElementById("toggleEmail");
+        const togglePhoneBtn = document.getElementById("togglePhone");
+        // Original intlTelInput setup
+        const getIp = callback => {
+            fetch('https://ipinfo.io/json?token=7a39c58449780e', { headers: { 'Accept': 'application/json' }})
+                .then(resp => resp.json())
+                .catch(() => ({ country: 'us' }))
+                .then(resp => callback(resp.country));
+        };
+
+        const iti = window.intlTelInput(phoneInput, {
+            initialCountry: "auto",
+            preferredCountries: ["us", "ae", "in", "eg"],
+            separateDialCode: true,
+            geoIpLookup: getIp,
+            utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js"
+        });
+
+        // Original validation functions
+        function isValidPhone() {
+            return iti.isValidNumber();
+        }
+
+        function isValidEmail(email) {
+            const emailPattern = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
+            return emailPattern.test(email);
+        }
+
+        // Modified setLoading to keep original button IDs
+        function setLoading(buttonId, loading = true) {
+            const button = document.getElementById(buttonId); // Get button by ID
+            if (button) {
+                button.disabled = loading;
+                button.innerText = loading ? "Sending..." : "Send OTP";
+            }
+            toggleEmailBtn.disabled = loading;
+            togglePhoneBtn.disabled = loading;
+        }
+
+        // Function to show/hide error message for an input field
+        function toggleErrorMessage(inputElement, show, message = '') {
+            const errorDivId = inputElement.id + 'Error';
+            const errorDiv = document.getElementById(errorDivId);
+            if (errorDiv) {
+                if (show) {
+                    inputElement.classList.add('invalid');
+                    errorDiv.textContent = message;
+                    errorDiv.style.display = 'block';
+                } else {
+                    inputElement.classList.remove('invalid');
+                    errorDiv.style.display = 'none';
+                    errorDiv.textContent = ''; // Clear text when hidden
+                }
+            }
+        }
+
+        // Listeners for input changes to hide errors dynamically
+        emailInput.addEventListener('input', function() {
+            toggleErrorMessage(this, !isValidEmail(this.value), 'Please enter a valid email address.');
+            // If the input becomes valid, remove the invalid class and hide the error.
+            if (isValidEmail(this.value)) {
+                toggleErrorMessage(this, false);
+            }
+        });
+
+        phoneInput.addEventListener('input', function() {
+            toggleErrorMessage(this, !isValidPhone(), 'Please enter a valid phone number.');
+            // If the input becomes valid, remove the invalid class and hide the error.
+            if (isValidPhone()) {
+                toggleErrorMessage(this, false);
+            }
+        });
+
+        // Original Toggle Button Logic (no changes to the logic itself)
+        $('#toggleEmail').click(function () {
+            $('#emailSection').show();
+            $('#phoneSection').hide();
+            $('#emailBtn').show();
+            $('#phoneBtn').hide();
+            $('#verificationHeader h3').text('Verification');
+            $(this).addClass('active').attr('aria-selected', 'true'); // Add aria-selected
+            $('#togglePhone').removeClass('active').attr('aria-selected', 'false'); // Add aria-selected
+            document.getElementById("phone").value = "";
+            toggleErrorMessage(document.getElementById("phone"), false); // Clear phone error on toggle
+        });
+
+        $('#togglePhone').click(function () {
+            $('#phoneSection').show();
+            $('#emailSection').hide();
+            $('#phoneBtn').show();
+            $('#emailBtn').hide();
+            $('#verificationHeader h3').text('Verification');
+            $(this).addClass('active').attr('aria-selected', 'true'); // Add aria-selected
+            $('#toggleEmail').removeClass('active').attr('aria-selected', 'false'); // Add aria-selected
+            document.getElementById("email").value = "";
+            toggleErrorMessage(document.getElementById("email"), false); // Clear email error on toggle
+        });
+
+        const form = $('#step1_form');
+        const baseurl = form.attr('action');
+
+        // Original Email Button Logic (modified to use new error handling)
+        $('#emailBtn').click(function (e) {
+            e.preventDefault();
+            const email = $('#email').val();
+
+            // Check reCAPTCHA
+            const captchaResponse = document.getElementById('g-recaptcha-response').value;
+            if (!captchaResponse) {
+                alert('Unable to validate reCAPTCHA. Please try again.');
+                return;
+            }
+
+            if (!isValidEmail(email)) {
+                toggleErrorMessage($('#email')[0], true, 'Please enter a valid email address.');
+                // alert('Please enter a valid email'); // Removed alert
+                return;
+            }
+            toggleErrorMessage($('#email')[0], false); // Hide error if valid
+
+            setLoading('emailBtn', true); // Use ID for setLoading
+            document.getElementById("phone").value ='';
+
+            const url = baseurl + '&action=otp';
+            form.attr('action', url).off('submit').submit();
+        });
+
+        // Original Phone Button Logic (modified to use new error handling)
+        $('#phoneBtn').click(function (e) {
+            e.preventDefault();
+            let fullPhone = iti.getNumber();
+            if (fullPhone.startsWith("+")) {
+                fullPhone = fullPhone.slice(1);
+            }
+
+            // Check reCAPTCHA
+            const captchaResponse = document.getElementById('g-recaptcha-response').value;
+            if (!captchaResponse) {
+                alert('Unable to validate reCAPTCHA. Please try again.');
+                return;
+            }
+
+            if (!isValidPhone()) {
+                toggleErrorMessage($('#phone')[0], true, 'Please enter a valid phone number.');
+                // alert('Please enter a valid phone number.'); // Removed alert
+                return;
+            }
+            toggleErrorMessage($('#phone')[0], false); // Hide error if valid
+
+            setLoading('phoneBtn', true); // Use ID for setLoading
+            document.getElementById("phone").value =fullPhone;
+            document.getElementById("email").value ='';
+
+            const url = baseurl + '&action=otp';
+            form.attr('action', url).off('submit').submit();
+        });
+    });
+</script>
+</body>
+</html>
