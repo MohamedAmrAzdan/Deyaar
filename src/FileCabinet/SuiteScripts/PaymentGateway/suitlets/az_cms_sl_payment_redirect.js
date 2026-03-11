@@ -12,7 +12,7 @@ define([
 
     function onRequest(context) {
         try {
-            const starttdate = new Date();
+            const startDate = new Date();
             log.audit('PAYMENT_REDIRECT', 'Payment redirect callback received');
             log.debug('PAYMENT_REDIRECT', `Request URL: ${context.request.url}`);
             log.debug('PAYMENT_REDIRECT', `Parameters: ${JSON.stringify(context.request.parameters)}`);
