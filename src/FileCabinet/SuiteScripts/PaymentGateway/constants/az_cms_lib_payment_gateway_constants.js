@@ -64,7 +64,7 @@ define([], function() {
     };
 
     const MAINTENANCE_CONFIG = {
-        TEST_CUSTOMER_ID: 30161  // TODO: Replace with actual test customer internal ID before deployment
+        TEST_CUSTOMER_ID: 0  // TODO: Replace with actual test customer internal ID before deployment
     };
 
     const TECH_FEE_STATUS = {

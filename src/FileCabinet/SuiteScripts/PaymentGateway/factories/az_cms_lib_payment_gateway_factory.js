@@ -424,11 +424,22 @@ define([
                     paymentDetails,
                     buildingId,
                     paymentFrom,
-                    migsId
+                    migsId,
+                    totalAmount: passedTotalAmount
                 } = params;
 
-                // Calculate total amount
-                const totalAmount = calculationUtils.calculateTotalAmount(invoices);
+                // Use passed total amount if available (stored in MIGS BANK_AMOUNT field),
+                // otherwise fall back to recalculating from invoices.
+                // This mirrors TechFeeSplitGateway and avoids a 0-amount update when
+                // PAYMENT_DETAILS cannot be retrieved from the search result.
+                let totalAmount;
+                if (passedTotalAmount !== undefined && passedTotalAmount > 0) {
+                    totalAmount = passedTotalAmount;
+                    log.audit(LOG_PREFIX, `Using cached total amount from MIGS: ${totalAmount}`);
+                } else {
+                    totalAmount = calculationUtils.calculateTotalAmount(invoices);
+                    log.audit(LOG_PREFIX, `Recalculated total amount from invoices: ${totalAmount}`);
+                }
 
                 // Update existing MIGS record or create new one if not provided
                 let finalMigsId;

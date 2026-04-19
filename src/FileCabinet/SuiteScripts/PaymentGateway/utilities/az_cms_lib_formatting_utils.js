@@ -199,6 +199,7 @@ define([
 
     function validateGatewayResponse(responseBody) {
         try {
+            log.debug('FORMAT_UTILS', 'Validating gateway response');
             if (!responseBody) {
                 throw new Error('Gateway response is empty or null');
             }

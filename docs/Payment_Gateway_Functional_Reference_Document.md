@@ -356,39 +356,39 @@ The Building record is the primary configuration record. Fields relevant to the 
 
 | Field Group | Fields |
 |---|---|
-| Gateway Setup | Reference to Gateway Setup record (`custrecord_az_cms_building_pgsetup`) |
-| Standard Outlet IDs | Association (`custrecord_az_cms_building_oamid`), Utility (`custrecord_az_cms_building_utilitymid`), Fitout (`custrecord_az_cms_building_fitoutmid`) |
-| Standard API Keys | Association (`custrecord_az_cms_building_oashs1`), Utility (`custrecord_az_cms_building_utshs1`), Fitout (`custrecord_az_cms_building_foshs1`) |
-| Main Outlet IDs | Association (`custrecord_az_cms_associat_servi_outleti`), Utility (`custrecord_az_cms_utility_servi_outleti`), Fitout (`custrecord_az_cms_fitout_servi_outleti`) |
-| Tech Fee Outlet IDs | Association (`custrecord_az_cms_associat_servit_outlet`), Utility (`custrecord_az_cms_utility_servit_outlet`), Fitout (`custrecord_az_cms_fitout_servit_outlet`) |
-| Full API Keys | Association (`custrecord_az_cms_associat_apikey`), Utility (`custrecord_az_cms_utility_apikey`), Fitout (`custrecord_az_cms_fitout_apikey`) |
-| Master Outlet IDs | Association (`custrecord_az_cms_association_mas_outlet`), Utility (`custrecord_az_cms_utility_mas_outlet`), Fitout (`custrecord_az_cms_fitout_mas_outlet`) |
-| Tech Fee Percentages | Association (`custrecord_az_dcm_assciation_techfee`), Utility (`custrecord_az_dcm_utility_techfee`), Fitout (`custrecord_az_dcm_fitout_techfee`) |
-| Bank Accounts | AR Account Tech Fee (`custrecord_az_cms_ar_account_tech_fee`), Utility/Fitout Bank (`custrecord_az_cms_util_fitou_acc_techfee`), Association Bank (`custrecord_az_cms_associat_acc_techfee`), GL Item Tech Fee (`custrecord_az_cms_gl_item_techfee`) |
-| Building-Level Maintenance | Mode enabled (`custrecord_az_cms_maintanance_mode`), Message (`custrecord_az_cms_maintanance_message`) |
+| Gateway Setup | Reference to Gateway Setup record (`custrecord_az_cms_building_pgsetup` — "Payment Gateway Setup") |
+| Standard Outlet IDs | Association (`custrecord_az_cms_building_oamid` — "Association MID"), Utility (`custrecord_az_cms_building_utilitymid` — "Utility MID"), Fitout (`custrecord_az_cms_building_fitoutmid` — "Fitout MID") |
+| Standard API Keys | Association (`custrecord_az_cms_building_oashs1` — "Association SHS1"), Utility (`custrecord_az_cms_building_utshs1` — "Utility SHS1"), Fitout (`custrecord_az_cms_building_foshs1` — "Fitout SHS1") |
+| Main Outlet IDs | Association (`custrecord_az_cms_associat_servi_outleti` — "Association Service Outlet ID [MAIN]"), Utility (`custrecord_az_cms_utility_servi_outleti` — "Utility Service Outlet ID [MAIN]"), Fitout (`custrecord_az_cms_fitout_servi_outleti` — "Fitout Service Outlet ID [MAIN]") |
+| Tech Fee Outlet IDs | Association (`custrecord_az_cms_associat_servit_outlet` — "Association Service Outlet ID [TECH]"), Utility (`custrecord_az_cms_utility_servit_outlet` — "Utility Service Outlet ID [TECH]"), Fitout (`custrecord_az_cms_fitout_servit_outlet` — "Fitout Service Outlet ID [TECH]") |
+| Full API Keys | Association (`custrecord_az_cms_associat_apikey` — "Association API Key"), Utility (`custrecord_az_cms_utility_apikey` — "Utility API Key"), Fitout (`custrecord_az_cms_fitout_apikey` — "Fitout API Key") |
+| Master Outlet IDs | Association (`custrecord_az_cms_association_mas_outlet` — "Association Master Outlet ID"), Utility (`custrecord_az_cms_utility_mas_outlet` — "Utility Master Outlet ID"), Fitout (`custrecord_az_cms_fitout_mas_outlet` — "Fitout Master Outlet ID") |
+| Tech Fee Percentages | Association (`custrecord_az_dcm_assciation_techfee` — "Association Tech Fee"), Utility (`custrecord_az_dcm_utility_techfee` — "Utility Tech Fee"), Fitout (`custrecord_az_dcm_fitout_techfee` — "Fit-out Tech Fee") |
+| Bank Accounts | AR Account Tech Fee (`custrecord_az_cms_ar_account_tech_fee` — "A/R Account (Tech fee)"), Utility/Fitout Bank (`custrecord_az_cms_util_fitou_acc_techfee` — "Utility Bank Account (Tech fee)"), Association Bank (`custrecord_az_cms_associat_acc_techfee` — "Association Bank Account (Tech fee)"), GL Item Tech Fee (`custrecord_az_cms_gl_item_techfee` — "Tech Fee GL Item") |
+| Building-Level Maintenance | Mode enabled (`custrecord_az_cms_maintanance_mode` — "Maintenance Mode"), Message (`custrecord_az_cms_maintanance_message` — "Maintenance Message") |
 
 ### 9.2 Gateway Setup Record (`customrecord_az_cms_building_pgsetup`)
 
 One Gateway Setup record can be shared across multiple buildings. Key fields:
 
-| Field | Field ID | Description |
-|---|---|---|
-| Environment | `custrecord_az_cms_pgsetup_environment` | Production (value=1) or Sandbox |
-| Production URL | `custrecord_az_cms_pgsetup_produrl` | Base URL for production API calls |
-| Sandbox URL | `custrecord_az_cms_pgsetup_sandboxurl` | Base URL for sandbox API calls |
-| Create Order Endpoint | `custrecord_az_cms_pgsetup_createorder` | Path, e.g. `/create-order?` |
-| Order Status Endpoint | `custrecord_az_cms_pgsetup_orderstatus` | Path, e.g. `/order-status?` |
-| Order Logs Endpoint | `custrecord_az_cms_pgsetup_orderlogs` | Path, e.g. `/retrieve-logs?` |
-| Production Redirect URL | `custrecord_az_cms_pgsetup_prodredirect` | Post-payment redirect (production) |
-| Sandbox Redirect URL | `custrecord_az_cms_pgsetup_sandboxredirec` | Post-payment redirect (sandbox) |
-| Skip Confirmation Page | `custrecord_az_cms_pgsetup_skipconfirm` | Boolean — skips confirmation step on gateway |
-| Enable Logging | `custrecord_az_cms_pgsetup_enablelogging` | Boolean — enables detailed logging |
-| Message Title | `custrecord_az_cms_pgsetup_msg_title` | Informational banner title |
-| Message Body | `custrecord_az_cms_pgsetup_msg_body` | Banner body (supports `{{TECH_FEE}}` placeholder) |
-| Show Message | `custrecord_az_cms_pgsetup_msg_show` | Boolean — controls banner visibility |
-| Maintenance Mode | `custrecord_az_cms_pgsetup_maintenance` | Global maintenance flag |
-| Maintenance Message | `custrecord_az_cms_pgsetup_maintenan_msg` | Message for maintenance page |
-| Maintenance URL | `custrecord_az_cms_pgsetup_maintananc_url` | Custom URL for maintenance redirect |
+| Field | Field ID | Field Label | Description |
+|---|---|---|---|
+| Environment | `custrecord_az_cms_pgsetup_environment` | Environment | Production (value=1) or Sandbox |
+| Production URL | `custrecord_az_cms_pgsetup_produrl` | Production Payments URL | Base URL for production API calls |
+| Sandbox URL | `custrecord_az_cms_pgsetup_sandboxurl` | Staging Payments URL | Base URL for sandbox API calls |
+| Create Order Endpoint | `custrecord_az_cms_pgsetup_createorder` | Create Order Endpoint | Path, e.g. `/create-order?` |
+| Order Status Endpoint | `custrecord_az_cms_pgsetup_orderstatus` | Order Status Endpoint | Path, e.g. `/order-status?` |
+| Order Logs Endpoint | `custrecord_az_cms_pgsetup_orderlogs` | Order Logs Endpoint | Path, e.g. `/retrieve-logs?` |
+| Production Redirect URL | `custrecord_az_cms_pgsetup_prodredirect` | Production Redirect URL | Post-payment redirect (production) |
+| Sandbox Redirect URL | `custrecord_az_cms_pgsetup_sandboxredirec` | Staging Redirect URL | Post-payment redirect (sandbox) |
+| Skip Confirmation Page | `custrecord_az_cms_pgsetup_skipconfirm` | Skip Confirmation Page | Boolean — skips confirmation step on gateway |
+| Enable Logging | `custrecord_az_cms_pgsetup_enablelogging` | Enable Debug Logging | Boolean — enables detailed logging |
+| Message Title | `custrecord_az_cms_pgsetup_msg_title` | Message Title | Informational banner title |
+| Message Body | `custrecord_az_cms_pgsetup_msg_body` | Message Body | Banner body (supports `{{TECH_FEE}}` placeholder) |
+| Show Message | `custrecord_az_cms_pgsetup_msg_show` | Show Message | Boolean — controls banner visibility |
+| Maintenance Mode | `custrecord_az_cms_pgsetup_maintenance` | Maintenance Mode | Global maintenance flag |
+| Maintenance Message | `custrecord_az_cms_pgsetup_maintenan_msg` | Maintenance Message | Message for maintenance page |
+| Maintenance URL | `custrecord_az_cms_pgsetup_maintananc_url` | Maintenance URL | Custom URL for maintenance redirect |
 
 **Gateway Setup ID Logic:**
 - ID `1` = Normal Payment Gateway
@@ -399,10 +399,10 @@ One Gateway Setup record can be shared across multiple buildings. Key fields:
 
 Stores the API credentials used to authenticate with Network International. This is a singleton record (internal ID = `1`).
 
-| Field | Field ID | Description |
-|---|---|---|
-| Azure Username | `custrecord_az_cms_azure_user_name` | API username |
-| Azure Password | `custrecord_az_cms_azure_password` | API password |
+| Field | Field ID | Field Label | Description |
+|---|---|---|---|
+| Azure Username | `custrecord_az_cms_azure_user_name` | Azure User Name | API username |
+| Azure Password | `custrecord_az_cms_azure_password` | Azure Password | API password |
 
 Credentials are Base64-encoded and sent as `Authorization: Basic {encoded}` in all API calls.
 
@@ -414,14 +414,21 @@ See Section 11 for the full field reference.
 
 A lookup table mapping Network International result codes (e.g. `00`, `01`) to human-readable descriptions. The description is stored on the MIGS record after payment processing.
 
-| Field | Field ID |
-|---|---|
-| Code | `custrecord_az_cms_network_pg_code` |
-| Description | `custrecord_az_cms_network_pg_description` |
+| Field | Field ID | Field Label |
+|---|---|---|
+| Code | `custrecord_az_cms_network_pg_code` | Code |
+| Description | `custrecord_az_cms_network_pg_description` | Error Description |
 
 ### 9.6 Invoice Type Record (`customrecord_az_cms_invoicetype`)
 
-Contains the AR Account (`custrecord1631`) used when creating tech fee invoices, looked up by activity type ID.
+Contains the AR Account used when creating tech fee invoices, looked up by activity type ID.
+
+| Field | Field ID | Field Label |
+|---|---|---|
+| AR Account | `custrecord1631` | A/R Account |
+| Activity | `custrecord_az_cms_it_activity` | Activity |
+| Class | `custrecord_az_cms_it_class` | Class |
+| Online Payment | `custrecord_az_cms_it_onlinepayment` | Online Payment |
 
 ---
 
@@ -502,42 +509,42 @@ The MIGS Interface record (`customrecordaz_cms_migspaymentinterface`) is the cen
 
 ### 11.2 Key Field Reference
 
-| Field | Field ID | Description |
-|---|---|---|
-| Transaction No (Order Ref) | `custrecord_az_cms_migspayment_transno` | Network International order reference |
-| Status | `custrecord_az_cms_migspayment_message` | Payment status (STARTED / PURCHASED / FAILED / etc.) |
-| Comment | `custrecord_az_cms_migspayment_comment` | Always "Network Payment Gateway" |
-| Invoices | `custrecord_az_cms_migspayments_invoices` | Multi-select list of invoice internal IDs |
-| Payment Details | `custrecord_az_cms_migspayment_paydetails` | Encoded invoice ID + amount pairs |
-| Building | `custrecord_az_cms_migspayment_building` | Building record reference |
-| Base Amount | `custrecord_az_cms_migspayment_amt` | Invoice total (excluding tech fee) |
-| Bank Amount | `custrecord_az_migs_bankamount` | Total sent to gateway (including tech fee) |
-| Tech Fee Amount | `custrecord_az_cms__migs_techfee_amt` | Tech fee portion of total |
-| Tech Fee Bank Amount | `custrecord_az_cms_migs_techfee_bankamoun` | Total bank amount |
-| CP Total | `custrecord_az_migs_cptotal` | CP Total amount |
-| Payment From | `custrecord_az_cms_migspayment_paymentfro` | Source channel |
-| Customer | `custrecord_az_cms_migs_customer` | Customer internal ID |
-| Invoice Type | `custrecord_az_cms_migs_invoice_type` | Invoice type ID (1/2/3) |
-| Payment Checkbox | `custrecord_az_cms_migspayment_checkbox` | `true` when payment is PURCHASED |
-| Card Type | `custrecord_az_cms_migspayments_cardtype` | DEBIT / CREDIT |
-| Card Name | `custrecord_az_cms_migs_card_type2` | VISA / MASTERCARD / etc. |
-| Cardholder Name | `custrecord_az_cms_migs_card_holder` | Cardholder full name |
-| Card PAN | `custrecord_az_cms_migs_pan_number` | Masked card number |
-| Card Expiry Date | `custrecord_az_cms_migs_expiry_date` | Card expiry date |
-| Merchant ID | `custrecord_az_cms_migspayments_merchid` | Merchant ID used in the transaction |
-| PG Code | `custrecord_az_cms_migs_pg_code` | Reference to Network PG Code record |
-| PG Code Description | `custrecord_az_cms_migs_pg_description` | Result code description text |
-| Tech Fee Invoice | `custrecord_az_cms__migs_techfee_invoice` | Tech Fee Invoice internal ID |
-| Tech Fee Payment | `custrecord_az_cms__migs_techfee_receipt` | Tech Fee Customer Payment internal ID |
-| Tech Fee Status | `custrecord_az_cms_migs_tech_fee_status` | 1=Success / 2=Failed / 3=Not Applied |
-| Tech Fee Error | `custrecord_az_cms_migs_techfee_error` | Error message when tech fee failed |
-| Gateway Setup | `custrecord_az_cms_migspayment_pgsetup` | Reference to Gateway Setup record |
-| Customer Payment | `custrecord_az_cms_migspayment_custpay` | Customer payment record reference |
-| Logs | `custrecord_az_cms_migspayment_logs` | ResultMessage from order status API |
-| Created At | `custrecord_az_cms_migspayments_createdat` | Date of MIGS record update |
-| Check Number | `custrecord_az_cms_migspayment_receiptno` | Receipt number (default: `1111`) |
-| Reprocess Payment | `custrecord_az_cms_migs_get_paymentstatus` | Checkbox — triggers order status recheck when set |
-| Generate Tech Fee | `custrecord_az_cms_migs_regen_techfee` | Checkbox — triggers tech fee regeneration when set |
+| Field | Field ID | Field Label | Description |
+|---|---|---|---|
+| Transaction No (Order Ref) | `custrecord_az_cms_migspayment_transno` | Transaction No. | Network International order reference |
+| Status | `custrecord_az_cms_migspayment_message` | Message | Payment status (STARTED / PURCHASED / FAILED / etc.) |
+| Comment | `custrecord_az_cms_migspayment_comment` | Comment | Always "Network Payment Gateway" |
+| Invoices | `custrecord_az_cms_migspayments_invoices` | Invoices | Multi-select list of invoice internal IDs |
+| Payment Details | `custrecord_az_cms_migspayment_paydetails` | Payment Details | Encoded invoice ID + amount pairs |
+| Building | `custrecord_az_cms_migspayment_building` | Building | Building record reference |
+| Base Amount | `custrecord_az_cms_migspayment_amt` | Amount | Invoice total (excluding tech fee) |
+| Bank Amount | `custrecord_az_migs_bankamount` | Bank Amount | Total sent to gateway (including tech fee) |
+| Tech Fee Amount | `custrecord_az_cms__migs_techfee_amt` | Tech Fee | Tech fee portion of total |
+| Tech Fee Bank Amount | `custrecord_az_cms_migs_techfee_bankamoun` | Bank Amount (Payment + Tech Fee) | Total bank amount |
+| CP Total | `custrecord_az_migs_cptotal` | Customer Payment Total | CP Total amount |
+| Payment From | `custrecord_az_cms_migspayment_paymentfro` | Payment From | Source channel |
+| Customer | `custrecord_az_cms_migs_customer` | Customer | Customer internal ID |
+| Invoice Type | `custrecord_az_cms_migs_invoice_type` | Invoice Type | Invoice type ID (1/2/3) |
+| Payment Checkbox | `custrecord_az_cms_migspayment_checkbox` | Create Customer Payment | `true` when payment is PURCHASED |
+| Card Type | `custrecord_az_cms_migspayments_cardtype` | Card Type | DEBIT / CREDIT |
+| Card Name | `custrecord_az_cms_migs_card_type2` | Card Type (Debit/Credit) | VISA / MASTERCARD / etc. |
+| Cardholder Name | `custrecord_az_cms_migs_card_holder` | Card Holder | Cardholder full name |
+| Card PAN | `custrecord_az_cms_migs_pan_number` | Pan Number | Masked card number |
+| Card Expiry Date | `custrecord_az_cms_migs_expiry_date` | Expiry Date | Card expiry date |
+| Merchant ID | `custrecord_az_cms_migspayments_merchid` | Merchant Id | Merchant ID used in the transaction |
+| PG Code | `custrecord_az_cms_migs_pg_code` | Network Code | Reference to Network PG Code record |
+| PG Code Description | `custrecord_az_cms_migs_pg_description` | Network Code Description | Result code description text |
+| Tech Fee Invoice | `custrecord_az_cms__migs_techfee_invoice` | Tech Fee Invoice | Tech Fee Invoice internal ID |
+| Tech Fee Payment | `custrecord_az_cms__migs_techfee_receipt` | Tech Fee Receipt | Tech Fee Customer Payment internal ID |
+| Tech Fee Status | `custrecord_az_cms_migs_tech_fee_status` | Tech Fee Status | 1=Success / 2=Failed / 3=Not Applied |
+| Tech Fee Error | `custrecord_az_cms_migs_techfee_error` | Tech Fee Log | Error message when tech fee failed |
+| Gateway Setup | `custrecord_az_cms_migspayment_pgsetup` | Payment Gateway | Reference to Gateway Setup record |
+| Customer Payment | `custrecord_az_cms_migspayment_custpay` | Customer Payment | Customer payment record reference |
+| Logs | `custrecord_az_cms_migspayment_logs` | Log | ResultMessage from order status API |
+| Created At | `custrecord_az_cms_migspayments_createdat` | Created At | Date of MIGS record update |
+| Check Number | `custrecord_az_cms_migspayment_receiptno` | Receipt No. | Receipt number (default: `1111`) |
+| Reprocess Payment | `custrecord_az_cms_migs_get_paymentstatus` | Get Order Status - Tech | Checkbox — triggers order status recheck when set |
+| Generate Tech Fee | `custrecord_az_cms_migs_regen_techfee` | Regenerate Tech Fee | Checkbox — triggers tech fee regeneration when set |
 
 ---
 
